@@ -6,7 +6,7 @@ refresh tokens are held in HttpOnly cookies.
 
 ## Run the app locally
 
-Requirements: Node.js 20 or newer and npm.
+Requirements: Node.js 22 or newer and npm.
 
 1. In a terminal, go to `backend/` and install the dependencies:
 
@@ -45,6 +45,7 @@ Use `backend/` for the API project:
    **Root Directory** to `petro-vision/backend`, choose the Express framework if
    Vercel asks, and leave the detected/default build settings in place. Vercel
    deploys the default-exported Express app in `petro-vision/backend/src/app.ts`.
+   Set the API project's Node.js version to 22.x or newer.
    Before the first deployment, set `JWT_SECRET` and
    `FIREBASE_SERVICE_ACCOUNT_JSON` in the API project's Environment Variables.
    Never paste these secrets into chat or commit them. After deployment, copy

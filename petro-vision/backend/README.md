@@ -4,7 +4,7 @@ REST API for driver accounts, vehicle records, crowdsourced station pricing and 
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22 or newer
 - npm
 
 ## Run locally
@@ -40,7 +40,9 @@ Import the repository as a Vercel project and set its **Root Directory** to
 `backend`. Select the Express framework if prompted; otherwise keep Vercel's
 detected/default build settings. Vercel recognizes the default-exported
 Express app in `src/app.ts` and deploys it as a function. The app does not
-serve `../public` on Vercel because the UI is deployed separately.
+serve `../public` on Vercel because the UI is deployed separately. Set the
+project's Node.js version to 22.x or newer; Firebase Admin 14 and its ESM
+dependencies require a compatible Node runtime.
 
 After creating the API deployment:
 
