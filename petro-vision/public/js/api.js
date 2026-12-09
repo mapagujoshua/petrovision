@@ -39,6 +39,7 @@ const localApiUrl = location.port === "5500" || location.port === "5501" || loca
 const API_BASE = (isLocalDevelopment ? localApiUrl : configuredApiUrl || `${location.origin}/api`).replace(/\/$/, "");
 const SESSION_KEY = "petrovision-api-session";
 let sessionRefreshPromise;
+let accessTokenInMemory;
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -67,17 +68,24 @@ function roadDistanceKm(cityA, cityB) {
 
 function getSession() {
   try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (!savedSession?.user) return null;
+    if (savedSession.accessToken || savedSession.refreshToken) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ user: savedSession.user }));
+    }
+    return { user: savedSession.user, accessToken: accessTokenInMemory };
   } catch (error) {
     console.error("Could not read the saved PetroVision session.", error);
     localStorage.removeItem(SESSION_KEY);
     return null;
   }
 }
-function setSession(user, accessToken, refreshToken) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ user, accessToken, refreshToken }));
+function setSession(user, accessToken) {
+  accessTokenInMemory = accessToken;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ user }));
 }
 function clearSession() {
+  accessTokenInMemory = undefined;
   localStorage.removeItem(SESSION_KEY);
 }
 async function refreshSession(session) {
@@ -88,15 +96,14 @@ async function refreshSession(session) {
       try {
         const response = await fetch(`${API_BASE}/auth/refresh`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refreshToken: session.refreshToken })
+          credentials: "include"
         });
         if (!response.ok) return null;
         const refreshed = await response.json();
-        if (!refreshed?.accessToken || !refreshed?.refreshToken) return null;
+        if (!refreshed?.accessToken) return null;
         const latestSession = getSession();
         if (latestSession?.accessToken !== session.accessToken) return latestSession;
-        setSession(session.user, refreshed.accessToken, refreshed.refreshToken);
+        setSession(session.user, refreshed.accessToken);
         return getSession();
       } catch (error) {
         console.error("Could not refresh the PetroVision session.", error);
@@ -110,7 +117,7 @@ async function refreshSession(session) {
 }
 function requireAuth() {
   const session = getSession();
-  if (!session?.accessToken || !session?.user) {
+  if (!session?.user) {
     window.location.href = "login.html";
     throw new Error("Not logged in — redirecting.");
   }
@@ -131,17 +138,25 @@ function paintNavUser() {
 }
 
 async function apiRequest(path, options = {}, allowRefresh = true) {
-  const session = getSession();
+  let session = getSession();
+  if (session?.user && !session.accessToken && allowRefresh) {
+    session = await refreshSession(session);
+    if (!session?.accessToken) {
+      clearSession();
+      window.location.href = "login.html";
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+  }
   const headers = new Headers(options.headers || {});
   if (options.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (session?.accessToken) headers.set("Authorization", `Bearer ${session.accessToken}`);
   let response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    response = await fetch(`${API_BASE}${path}`, { ...options, headers, credentials: "include" });
   } catch (error) {
     throw new Error(`Unable to reach the PetroVision API at ${API_BASE}. Start the backend and check the API URL.`, { cause: error });
   }
-  if (response.status === 401 && allowRefresh && session?.refreshToken) {
+  if (response.status === 401 && allowRefresh && session?.user && session?.accessToken) {
     const refreshedSession = await refreshSession(session);
     if (refreshedSession?.accessToken) {
       return apiRequest(path, options, false);
@@ -169,12 +184,12 @@ function apiDelete(path) { return apiRequest(path, { method: "DELETE" }); }
 
 async function signIn(email, password) {
   const result = await apiPost("/auth/login", { email, password });
-  setSession(result.user, result.accessToken, result.refreshToken);
+  setSession(result.user, result.accessToken);
   return result.user;
 }
 async function signUp(displayName, email, password) {
   const result = await apiPost("/auth/register", { displayName, email, password });
-  setSession(result.user, result.accessToken, result.refreshToken);
+  setSession(result.user, result.accessToken);
   return result.user;
 }
 async function signOut() {
@@ -257,16 +272,20 @@ async function getPublicStations() {
   return mapStationRecords(await apiGet("/public/stations"));
 }
 async function addStation(fields) {
+  const priceReport = {
+    fuelType: fields.fuelType,
+    price: Number(fields.price)
+  };
+  if (fields.stationId) {
+    return apiPost(`/stations/${encodeURIComponent(fields.stationId)}/price-reports`, priceReport);
+  }
   const station = await apiPost("/stations", {
     name: fields.name,
     address: fields.city,
     latitude: Number(fields.lat),
     longitude: Number(fields.lng)
   });
-  await apiPost(`/stations/${encodeURIComponent(station.id)}/price-reports`, {
-    fuelType: fields.fuelType,
-    price: Number(fields.price)
-  });
+  await apiPost(`/stations/${encodeURIComponent(station.id)}/price-reports`, priceReport);
   return station;
 }
 async function updateAvailability(stationId, status, fuelType) {

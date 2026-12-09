@@ -26,8 +26,11 @@ async function loadUsers() {
   document.getElementById("points-user").innerHTML = users
     .map(user => `<option value="${escapeHtml(user.id)}">${escapeHtml(user.displayName)} (${escapeHtml(user.email)}) — ${user.points || 0} pts</option>`).join("");
 }
-async function renderStations() {
+async function loadStations() {
   stations = await getAdminStations();
+  renderStations();
+}
+function renderStations() {
   const query = document.getElementById("station-search").value.toLowerCase();
   const uniqueStations = [...new Map(stations.map(station => [station.id, station])).values()];
   const filtered = uniqueStations.filter(station => `${station.name} ${station.city}`.toLowerCase().includes(query));
@@ -51,7 +54,7 @@ window.editStation = async function(id) {
   try {
     await updateStationAdmin(station, { name: name.trim(), city: address.trim() });
     showBanner(`Updated ${name.trim()}.`);
-    await renderStations();
+    await loadStations();
   } catch (error) {
     showBanner(error.message, "danger");
   }
@@ -65,7 +68,7 @@ window.toggleStationApproval = async function(id) {
   try {
     await updateStationAdmin(station, { verified });
     showBanner(`${verified ? "Approved" : "Revoked approval for"} ${station.name}.`);
-    await renderStations();
+    await loadStations();
   } catch (error) {
     showBanner(error.message, "danger");
   }
@@ -76,7 +79,7 @@ window.removeStation = async function(id) {
   try {
     await deleteStationAdmin(station);
     showBanner(`Deleted ${station.name}.`);
-    await renderStations();
+    await loadStations();
   } catch (error) {
     showBanner(error.message, "danger");
   }
@@ -118,5 +121,5 @@ document.getElementById("points-form").addEventListener("submit", async event =>
     submit.disabled = false;
   }
 });
-document.getElementById("station-search").addEventListener("input", () => renderStations().catch(error => showBanner(error.message, "danger")));
-Promise.all([loadRewards(), loadUsers(), renderStations()]).catch(error => showBanner(error.message, "danger"));
+document.getElementById("station-search").addEventListener("input", renderStations);
+Promise.all([loadRewards(), loadUsers(), loadStations()]).catch(error => showBanner(error.message, "danger"));

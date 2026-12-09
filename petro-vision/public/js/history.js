@@ -153,7 +153,8 @@ form.addEventListener("submit", async event => {
   const submit = form.querySelector('button[type="submit"]');
   window.PetroVisionUI?.setBusy(submit, true);
   try {
-    await addHistoryEntry({ type: "Refuel", liters, cost: Math.round(liters * price) }, vehicleSelect.value, stationSelect.value);
+    const cost = Number((liters * price).toFixed(2));
+    await addHistoryEntry({ type: "Refuel", liters, cost }, vehicleSelect.value, stationSelect.value);
     form.reset();
     costPreview.textContent = "";
     await loadHistory();

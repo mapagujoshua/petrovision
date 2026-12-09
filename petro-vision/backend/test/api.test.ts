@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import request from "supertest";
-import { app } from "../src/app.js";
 import { validatePassword as validatePasswordPolicy } from "../src/password-policy.js";
 import { priceReports, resetStore, users, vehicles } from "../src/store.js";
+
+if (!process.env.JWT_SECRET) process.env.JWT_SECRET = "test-jwt-secret-with-at-least-32-characters";
+const { app } = await import("../src/app.js");
 
 afterEach(resetStore);
 
@@ -37,6 +40,7 @@ test("server serves the UI assets and allows configured local Live Server origin
   const preflight = await request(app).options("/api/auth/login").set("Origin", "http://localhost:5500");
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers["access-control-allow-origin"], "http://localhost:5500");
+  assert.equal(preflight.headers["access-control-allow-credentials"], "true");
 });
 
 test("registration returns a bearer token and profile without password hash", async () => {
@@ -44,11 +48,45 @@ test("registration returns a bearer token and profile without password hash", as
   assert.equal(response.status, 201);
   assert.equal(response.body.user.email, "driver@example.com");
   assert.equal("passwordHash" in response.body.user, false);
+  assert.equal("refreshToken" in response.body, false);
+  assert.match(response.headers["set-cookie"][0], /HttpOnly/i);
   const profile = await request(app).get("/api/users/me").set("Authorization", `Bearer ${response.body.accessToken}`);
   assert.equal(profile.status, 200);
   assert.equal(profile.body.displayName, "Driver");
   const rewards = await request(app).get("/api/rewards/me").set("Authorization", `Bearer ${response.body.accessToken}`);
   assert.equal(rewards.body.points, 5);
+});
+
+test("authentication rejects refresh tokens and tokens whose subject does not own the session", async () => {
+  const registration = await request(app).post("/api/auth/register").send({ email: "session-owner@example.com", password: "Valid-pass1!", displayName: "Owner" }).expect(201);
+  const refreshResponse = await request(app).get("/api/users/me")
+    .set("Authorization", `Bearer ${registration.headers["set-cookie"][0].match(/petrovision_refresh=([^;]+)/)![1]}`)
+    .expect(401);
+  assert.equal(refreshResponse.body.error, "Invalid or expired session");
+
+  const claims = jwt.verify(registration.body.accessToken, process.env.JWT_SECRET!) as jwt.JwtPayload;
+  const mismatchedToken = jwt.sign({
+    sub: "another-user",
+    sid: claims.sid,
+    kind: "access"
+  }, process.env.JWT_SECRET!);
+  await request(app).get("/api/users/me")
+    .set("Authorization", `Bearer ${mismatchedToken}`)
+    .expect(401);
+});
+
+test("refresh cookie rotates and is not exposed in the response body", async () => {
+  const registration = await request(app).post("/api/auth/register").send({ email: "refresh-cookie@example.com", password: "Valid-pass1!", displayName: "Cookie User" }).expect(201);
+  const originalCookie = registration.headers["set-cookie"][0].split(";")[0];
+  const originalAccessToken = registration.body.accessToken as string;
+  const refreshResponse = await request(app).post("/api/auth/refresh")
+    .set("Cookie", originalCookie)
+    .expect(200);
+  assert.equal(typeof refreshResponse.body.accessToken, "string");
+  assert.equal("refreshToken" in refreshResponse.body, false);
+  assert.ok(refreshResponse.headers["set-cookie"][0].includes("HttpOnly"));
+  await request(app).post("/api/auth/refresh").set("Cookie", originalCookie).expect(401);
+  await request(app).get("/api/users/me").set("Authorization", `Bearer ${originalAccessToken}`).expect(401);
 });
 
 test("registration and password changes reject passwords outside the policy", async () => {
@@ -234,13 +272,13 @@ test("authorization reflects current role and suspension status", async () => {
   assert.equal((await request(app).get("/api/users/me").set("Authorization", `Bearer ${token}`)).status, 401);
 });
 
-test("configured bootstrap email receives admin access", async () => {
+test("public registration cannot grant admin based on the configured email", async () => {
   const previousAdminEmail = process.env.ADMIN_EMAIL;
   process.env.ADMIN_EMAIL = "owner@example.com";
   try {
     const registration = await request(app).post("/api/auth/register").send({ email: "owner@example.com", password: "Valid-pass1!", displayName: "Owner" });
-    assert.equal(registration.body.user.role, "admin");
-    assert.equal((await request(app).get("/api/admin/users").set("Authorization", `Bearer ${registration.body.accessToken}`)).status, 200);
+    assert.equal(registration.body.user.role, "user");
+    assert.equal((await request(app).get("/api/admin/users").set("Authorization", `Bearer ${registration.body.accessToken}`)).status, 403);
   } finally {
     if (previousAdminEmail === undefined) delete process.env.ADMIN_EMAIL;
     else process.env.ADMIN_EMAIL = previousAdminEmail;
@@ -266,64 +304,52 @@ test("admins can verify another driver's report while contributors cannot", asyn
 });
 
 test("price contributions earn points, trigger matching alerts, and can be redeemed", async () => {
-  const previousAdminEmail = process.env.ADMIN_EMAIL;
-  process.env.ADMIN_EMAIL = "rewards-admin@example.com";
-  try {
-    const admin = await request(app).post("/api/auth/register").send({ email: "rewards-admin@example.com", password: "Valid-pass1!", displayName: "Admin" });
-    const adminHeaders = { Authorization: `Bearer ${admin.body.accessToken}` };
-    await request(app).put("/api/admin/rewards/rules/price-report").set(adminHeaders).send({ points: 100 }).expect(200);
+  const admin = await request(app).post("/api/auth/register").send({ email: "rewards-admin@example.com", password: "Valid-pass1!", displayName: "Admin" });
+  users.get(admin.body.user.id)!.role = "admin";
+  const adminHeaders = { Authorization: `Bearer ${admin.body.accessToken}` };
+  await request(app).put("/api/admin/rewards/rules/price-report").set(adminHeaders).send({ points: 100 }).expect(200);
 
-    const driver = await request(app).post("/api/auth/register").send({ email: "rewards-driver@example.com", password: "Valid-pass1!", displayName: "Driver" });
-    const headers = { Authorization: `Bearer ${driver.body.accessToken}` };
-    const subscription = await request(app).post("/api/notifications/subscribe").set(headers).send({ stationId: "station-demo", fuelType: "gasoline", maxPrice: 1.5, fcmToken: "test-token" });
-    assert.equal(subscription.status, 201);
-    assert.equal("fcmToken" in subscription.body, false);
+  const driver = await request(app).post("/api/auth/register").send({ email: "rewards-driver@example.com", password: "Valid-pass1!", displayName: "Driver" });
+  const headers = { Authorization: `Bearer ${driver.body.accessToken}` };
+  const subscription = await request(app).post("/api/notifications/subscribe").set(headers).send({ stationId: "station-demo", fuelType: "gasoline", maxPrice: 1.5, fcmToken: "test-token" });
+  assert.equal(subscription.status, 201);
+  assert.equal("fcmToken" in subscription.body, false);
 
-    const priceReport = await request(app).post("/api/stations/station-demo/price-reports").set(headers).send({ fuelType: "gasoline", price: 1.45 }).expect(201);
-    const pendingInbox = await request(app).get("/api/notifications").set(headers);
-    assert.equal(pendingInbox.body.notifications.length, 0);
-    await request(app).put(`/api/price-reports/${priceReport.body.id}/verify`).set(adminHeaders).send({ verified: true }).expect(200);
-    const account = await request(app).get("/api/rewards/me").set(headers);
-    assert.equal(account.body.points, 107);
-    assert.equal(account.body.contributionStats["price-report"], 1);
+  const priceReport = await request(app).post("/api/stations/station-demo/price-reports").set(headers).send({ fuelType: "gasoline", price: 1.45 }).expect(201);
+  const pendingInbox = await request(app).get("/api/notifications").set(headers);
+  assert.equal(pendingInbox.body.notifications.length, 0);
+  await request(app).put(`/api/price-reports/${priceReport.body.id}/verify`).set(adminHeaders).send({ verified: true }).expect(200);
+  const account = await request(app).get("/api/rewards/me").set(headers);
+  assert.equal(account.body.points, 107);
+  assert.equal(account.body.contributionStats["price-report"], 1);
 
-    const inbox = await request(app).get("/api/notifications").set(headers);
-    assert.equal(inbox.body.notifications.length, 1);
-    assert.equal(inbox.body.unreadCount, 1);
+  const inbox = await request(app).get("/api/notifications").set(headers);
+  assert.equal(inbox.body.notifications.length, 1);
+  assert.equal(inbox.body.unreadCount, 1);
 
-    const redemption = await request(app).post("/api/rewards/redeem").set(headers).send({ rewardId: "coffee-voucher" });
-    assert.equal(redemption.status, 201);
-    assert.equal(redemption.body.pointsRemaining, 7);
-  } finally {
-    if (previousAdminEmail === undefined) delete process.env.ADMIN_EMAIL;
-    else process.env.ADMIN_EMAIL = previousAdminEmail;
-  }
+  const redemption = await request(app).post("/api/rewards/redeem").set(headers).send({ rewardId: "coffee-voucher" });
+  assert.equal(redemption.status, 201);
+  assert.equal(redemption.body.pointsRemaining, 7);
 });
 
 test("admin moderation updates dashboard, station logs, and audit trail", async () => {
-  const previousAdminEmail = process.env.ADMIN_EMAIL;
-  process.env.ADMIN_EMAIL = "moderator@example.com";
-  try {
-    const admin = await request(app).post("/api/auth/register").send({ email: "moderator@example.com", password: "Valid-pass1!", displayName: "Moderator" });
-    const driver = await request(app).post("/api/auth/register").send({ email: "moderated-driver@example.com", password: "Valid-pass1!", displayName: "Driver" });
-    const userHeaders = { Authorization: `Bearer ${driver.body.accessToken}` };
-    const adminHeaders = { Authorization: `Bearer ${admin.body.accessToken}` };
-    const report = await request(app).post("/api/stations/station-demo/price-reports").set(userHeaders).send({ fuelType: "diesel", price: 1.6 });
+  const admin = await request(app).post("/api/auth/register").send({ email: "moderator@example.com", password: "Valid-pass1!", displayName: "Moderator" });
+  users.get(admin.body.user.id)!.role = "admin";
+  const driver = await request(app).post("/api/auth/register").send({ email: "moderated-driver@example.com", password: "Valid-pass1!", displayName: "Driver" });
+  const userHeaders = { Authorization: `Bearer ${driver.body.accessToken}` };
+  const adminHeaders = { Authorization: `Bearer ${admin.body.accessToken}` };
+  const report = await request(app).post("/api/stations/station-demo/price-reports").set(userHeaders).send({ fuelType: "diesel", price: 1.6 });
 
-    const pending = await request(app).get("/api/admin/reports?status=pending&stationId=station-demo").set(adminHeaders);
-    assert.equal(pending.body.length, 1);
-    await request(app).put(`/api/admin/reports/${report.body.id}/status`).set(adminHeaders).send({ status: "rejected" }).expect(200);
+  const pending = await request(app).get("/api/admin/reports?status=pending&stationId=station-demo").set(adminHeaders);
+  assert.equal(pending.body.length, 1);
+  await request(app).put(`/api/admin/reports/${report.body.id}/status`).set(adminHeaders).send({ status: "rejected" }).expect(200);
 
-    const dashboard = await request(app).get("/api/admin/dashboard").set(adminHeaders);
-    assert.equal(dashboard.body.pendingReports, 0);
-    assert.equal(dashboard.body.flaggedReports, 1);
-    assert.equal(dashboard.body.topContributors[0].user.email, "moderated-driver@example.com");
-    const stationLogs = await request(app).get("/api/admin/station-logs?stationId=station-demo").set(adminHeaders);
-    assert.ok(stationLogs.body.length >= 2);
-    const audit = await request(app).get("/api/admin/audit-logs").set(adminHeaders);
-    assert.ok(audit.body.some((entry: { action: string }) => entry.action === "price-report.rejected"));
-  } finally {
-    if (previousAdminEmail === undefined) delete process.env.ADMIN_EMAIL;
-    else process.env.ADMIN_EMAIL = previousAdminEmail;
-  }
+  const dashboard = await request(app).get("/api/admin/dashboard").set(adminHeaders);
+  assert.equal(dashboard.body.pendingReports, 0);
+  assert.equal(dashboard.body.flaggedReports, 1);
+  assert.equal(dashboard.body.topContributors[0].user.email, "moderated-driver@example.com");
+  const stationLogs = await request(app).get("/api/admin/station-logs?stationId=station-demo").set(adminHeaders);
+  assert.ok(stationLogs.body.length >= 2);
+  const audit = await request(app).get("/api/admin/audit-logs").set(adminHeaders);
+  assert.ok(audit.body.some((entry: { action: string }) => entry.action === "price-report.rejected"));
 });

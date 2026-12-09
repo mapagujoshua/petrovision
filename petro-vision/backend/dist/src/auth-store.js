@@ -115,11 +115,12 @@ export async function createSession(sessionId, userId) {
     activeSessions.add(sessionId);
     activeSessionOwners.set(sessionId, userId);
 }
-export async function hasSession(sessionId) {
+export async function getSessionOwner(sessionId) {
     if (!firestore)
-        return activeSessions.has(sessionId);
+        return activeSessionOwners.get(sessionId);
     const snapshot = await firestore.collection(sessionCollection).doc(sessionId).get();
-    return snapshot.exists;
+    const userId = snapshot.data()?.userId;
+    return typeof userId === "string" ? userId : undefined;
 }
 export async function revokeSession(sessionId) {
     if (firestore)

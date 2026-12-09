@@ -8,19 +8,28 @@ import jwt from "jsonwebtoken";
 import { z, ZodError } from "zod";
 import { firebase } from "./firebase.js";
 import { PASSWORD_POLICY_MESSAGE, validatePassword } from "./password-policy.js";
-import { createSession, createUser, deleteUserAccount, findUserByEmail, getAllUsers, getUser, hasSession, revokeSession, revokeUserSessions, saveUser } from "./auth-store.js";
+import { createSession, createUser, deleteUserAccount, findUserByEmail, getAllUsers, getSessionOwner, getUser, revokeSession, revokeUserSessions, saveUser } from "./auth-store.js";
 import { deleteRecord, loadCollection, loadMatchingRecords, loadOwnedRecords, loadRecord, saveRecord } from "./feature-store.js";
 import { auditLogs, availabilityReports, notifications, notificationSubscriptions, priceReports, refuels, redemptions, rewardAccounts, rewardRules, rewards, stations, trips, users, vehicles } from "./store.js";
 const app = express();
-if (process.env.VERCEL === "1" && !process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET must be configured in the Vercel project environment.");
+const configuredJwtSecret = process.env.JWT_SECRET;
+if (!configuredJwtSecret || configuredJwtSecret.length < 32) {
+    throw new Error("JWT_SECRET must be configured with at least 32 characters.");
 }
 if (process.env.VERCEL === "1" && !process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
     throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON must be configured on Vercel for persistent accounts and sessions.");
 }
-const jwtSecret = process.env.JWT_SECRET ?? "local-development-secret-change-me";
+const jwtSecret = configuredJwtSecret;
 const accessTtl = process.env.ACCESS_TOKEN_TTL ?? "15m";
 const refreshTtl = process.env.REFRESH_TOKEN_TTL ?? "30d";
+const refreshCookieName = "petrovision_refresh";
+const secureCookies = process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
+const refreshCookieOptions = {
+    httpOnly: true,
+    secure: secureCookies,
+    sameSite: secureCookies ? "none" : "lax",
+    path: "/api/auth"
+};
 const pointSchema = z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) });
 app.use(express.json({ limit: "1mb" }));
 const allowedOrigins = new Set([
@@ -32,14 +41,20 @@ const allowedOrigins = new Set([
 ]);
 app.use((req, res, next) => {
     const origin = req.header("origin");
-    if (origin && allowedOrigins.has(origin)) {
+    if (origin && !allowedOrigins.has(origin)) {
+        if (req.method === "OPTIONS")
+            return res.sendStatus(403);
+        return res.status(403).json({ error: "Origin not allowed" });
+    }
+    if (origin) {
         res.setHeader("Access-Control-Allow-Origin", origin);
         res.setHeader("Vary", "Origin");
+        res.setHeader("Access-Control-Allow-Credentials", "true");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     }
     if (req.method === "OPTIONS")
-        return res.sendStatus(origin && allowedOrigins.has(origin) ? 204 : 403);
+        return res.sendStatus(origin ? 204 : 403);
     return next();
 });
 if (process.env.VERCEL !== "1") {
@@ -54,9 +69,21 @@ async function issueTokens(user) {
     await createSession(sessionId, user.id);
     const claims = { sub: user.id, role: user.role, sid: sessionId };
     return {
-        accessToken: jwt.sign(claims, jwtSecret, { expiresIn: accessTtl }),
+        accessToken: jwt.sign({ ...claims, kind: "access" }, jwtSecret, { expiresIn: accessTtl }),
         refreshToken: jwt.sign({ ...claims, kind: "refresh" }, jwtSecret, { expiresIn: refreshTtl })
     };
+}
+function getCookie(req, name) {
+    const prefix = `${name}=`;
+    return req.header("cookie")
+        ?.split(";")
+        .map((cookie) => cookie.trim())
+        .find((cookie) => cookie.startsWith(prefix))
+        ?.slice(prefix.length);
+}
+function respondWithSession(res, user, tokens, status = 200) {
+    res.cookie(refreshCookieName, tokens.refreshToken, refreshCookieOptions);
+    return res.status(status).json({ user: publicUser(user), accessToken: tokens.accessToken });
 }
 async function authenticate(req, res, next) {
     const token = req.header("authorization")?.replace(/^Bearer\s+/i, "");
@@ -69,7 +96,7 @@ async function authenticate(req, res, next) {
     catch {
         return res.status(401).json({ error: "Invalid or expired token" });
     }
-    if (typeof payload.sub !== "string" || typeof payload.sid !== "string" || !(await hasSession(payload.sid))) {
+    if (payload.kind !== "access" || typeof payload.sub !== "string" || typeof payload.sid !== "string" || (await getSessionOwner(payload.sid)) !== payload.sub) {
         return res.status(401).json({ error: "Invalid or expired session" });
     }
     const user = await getUser(payload.sub);
@@ -243,41 +270,46 @@ app.post("/api/auth/register", async (req, res) => {
     if (!validatePassword(input.password).valid)
         return res.status(400).json({ error: PASSWORD_POLICY_MESSAGE });
     const email = input.email.toLowerCase();
-    const isBootstrapAdmin = process.env.ADMIN_EMAIL?.toLowerCase() === email;
-    const user = { id: randomUUID(), email, displayName: input.displayName, role: isBootstrapAdmin ? "admin" : "user", passwordHash: await bcrypt.hash(input.password, 10), suspended: false, createdAt: new Date().toISOString() };
+    const user = { id: randomUUID(), email, displayName: input.displayName, role: "user", passwordHash: await bcrypt.hash(input.password, 10), suspended: false, createdAt: new Date().toISOString() };
     if (!(await createUser(user)))
         return res.status(409).json({ error: "Email already registered" });
     await rewardAccount(user.id);
     await awardContribution(user.id, "signup");
-    return res.status(201).json({ user: publicUser(user), ...await issueTokens(user) });
+    const tokens = await issueTokens(user);
+    return respondWithSession(res, user, tokens, 201);
 });
 app.post("/api/auth/login", async (req, res) => {
     const input = validate(z.object({ email: z.email(), password: z.string().min(1) }), req.body);
     const user = await findUserByEmail(input.email.toLowerCase());
     if (!user || user.suspended || !(await bcrypt.compare(input.password, user.passwordHash)))
         return res.status(401).json({ error: "Invalid email or password" });
-    return res.json({ user: publicUser(user), ...await issueTokens(user) });
+    return respondWithSession(res, user, await issueTokens(user));
 });
 app.post("/api/auth/refresh", async (req, res) => {
-    const input = validate(z.object({ refreshToken: z.string() }), req.body);
+    const refreshToken = getCookie(req, refreshCookieName);
+    if (!refreshToken)
+        return res.status(401).json({ error: "Refresh token required" });
     let payload;
     try {
-        payload = jwt.verify(input.refreshToken, jwtSecret);
+        payload = jwt.verify(refreshToken, jwtSecret);
     }
     catch {
         return res.status(401).json({ error: "Invalid or expired refresh token" });
     }
-    if (payload.kind !== "refresh" || typeof payload.sub !== "string" || typeof payload.sid !== "string" || !(await hasSession(payload.sid))) {
+    if (payload.kind !== "refresh" || typeof payload.sub !== "string" || typeof payload.sid !== "string" || (await getSessionOwner(payload.sid)) !== payload.sub) {
         return res.status(401).json({ error: "Invalid refresh token" });
     }
     const user = await getUser(payload.sub);
     if (!user || user.suspended)
         return res.status(401).json({ error: "Account unavailable" });
     await revokeSession(payload.sid);
-    return res.json(await issueTokens(user));
+    const tokens = await issueTokens(user);
+    res.cookie(refreshCookieName, tokens.refreshToken, refreshCookieOptions);
+    return res.json({ accessToken: tokens.accessToken });
 });
 app.post("/api/auth/logout", authenticate, async (req, res) => {
     await revokeSession(req.auth.sessionId);
+    res.clearCookie(refreshCookieName, refreshCookieOptions);
     return res.status(204).end();
 });
 app.get("/api/users/me", authenticate, async (req, res) => {

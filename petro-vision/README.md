@@ -1,24 +1,24 @@
 # PetroVision
 
-PetroVision's `public/` folder contains the web UI. `github/` is the original
-Express/TypeScript API folder, and `backend/` is the deployment-ready API copy
-for Vercel. The UI sends authentication and feature data to the API; browser
-localStorage is used only to retain the login tokens.
+PetroVision's `public/` folder contains the web UI. `backend/` contains the
+Express/TypeScript API. Short-lived access tokens are kept in page memory;
+refresh tokens are held in HttpOnly cookies.
 
 ## Run the app locally
 
 Requirements: Node.js 20 or newer and npm.
 
-1. In a terminal, go to `github/` and install the dependencies:
+1. In a terminal, go to `backend/` and install the dependencies:
 
    ```powershell
-   cd github
+   cd backend
    npm install
    ```
 
-2. Start the API and UI server:
+2. Set a unique local JWT secret and start the API and UI server:
 
    ```powershell
+   $env:JWT_SECRET = "replace-with-a-unique-random-secret-of-at-least-32-characters"
    npm run dev
    ```
 
@@ -28,10 +28,9 @@ Requirements: Node.js 20 or newer and npm.
    [http://localhost:3000/health](http://localhost:3000/health).
 
 The server also exposes the API directly at `/api`. For example, use
-`POST /api/auth/register` to create an account. Set `ADMIN_EMAIL` in
-`github/.env` before registering the matching email address to grant that
-account the admin role. Do not use the development JWT secret outside local
-development.
+`POST /api/auth/register` to create an account. Public registration never grants
+admin privileges. Provision administrators through a trusted operator-controlled
+process; do not promote an account based only on a submitted email address.
 
 For a separate VS Code Live Server UI (port 5500 or 5501), start the API as
 above and serve `public/` with Live Server. The UI uses `http://localhost:3000/api`
@@ -40,8 +39,7 @@ on those ports.
 ## Deploy to Vercel
 
 Deploy the UI and API as **two Vercel projects from this same repository**.
-Use the deployment-ready API copy in `backend/`; the original `github/` folder
-remains in place:
+Use `backend/` for the API project:
 
 1. **Deploy the API project first.** Import the repository in Vercel, set
    **Root Directory** to `petro-vision/backend`, choose the Express framework if
@@ -64,11 +62,14 @@ remains in place:
    `https://your-ui-project.vercel.app`. For local Live Server development, the
    existing localhost origins are also allowed. Redeploy the API after changing
    this setting.
+   The refresh cookie is cross-site when the UI and API use separate
+   `vercel.app` domains. Some browsers block these cookies; for reliable
+   long-lived sessions, use a shared custom site domain or proxy the API through
+   the UI origin.
 4. `FIREBASE_SERVICE_ACCOUNT_JSON` must contain the Firebase service-account
    JSON as a single-line value; the API refuses to start on Vercel without it.
-   `JWT_SECRET` must be a unique, long random secret. Set `ADMIN_EMAIL` before
-   registering the email address that should receive admin privileges, and
-   configure `GOOGLE_MAPS_API_KEY` only if needed. Enter all secrets directly
+   `JWT_SECRET` must be a unique, random secret of at least 32 characters. Configure
+   `GOOGLE_MAPS_API_KEY` only if needed. Enter all secrets directly
    in Vercel's Environment Variables settings; never put them in the repository
    or `public/js/config.js`.
 5. Redeploy after changing project settings or environment variables. Test
@@ -89,7 +90,6 @@ limitations.
 - `public/js/api.js` — shared API client, session handling, and UI/API data
   mapping
 - `backend/` — deployment-ready Express API copy for the Vercel project
-- `github/` — original Express API folder, left in place
 - `backend/src/` — API, domain models, and in-memory backend store
 - `backend/test/` — API tests
 

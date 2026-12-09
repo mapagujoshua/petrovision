@@ -116,10 +116,11 @@ export async function createSession(sessionId: string, userId: string): Promise<
   activeSessionOwners.set(sessionId, userId);
 }
 
-export async function hasSession(sessionId: string): Promise<boolean> {
-  if (!firestore) return activeSessions.has(sessionId);
+export async function getSessionOwner(sessionId: string): Promise<string | undefined> {
+  if (!firestore) return activeSessionOwners.get(sessionId);
   const snapshot = await firestore.collection(sessionCollection).doc(sessionId).get();
-  return snapshot.exists;
+  const userId = snapshot.data()?.userId;
+  return typeof userId === "string" ? userId : undefined;
 }
 
 export async function revokeSession(sessionId: string): Promise<void> {

@@ -6,7 +6,7 @@ const MAP_FUELS = [
 const MAP_CENTER = [12.8797, 121.7740];
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const session = getSession();
-const isAuthenticated = Boolean(session?.accessToken && session?.user);
+const isAuthenticated = Boolean(session?.user);
 
 const mapElement = document.getElementById("map");
 const mapFrame = document.getElementById("map-frame");
@@ -397,6 +397,7 @@ function setReportCoordinates(lat, lng, station) {
   document.getElementById("st-lat").value = String(lat);
   document.getElementById("st-lng").value = String(lng);
   document.getElementById("st-city").value = station?.city || nearestCity(lat, lng);
+  document.getElementById("st-id").value = station?.id || "";
   if (station?.name) document.getElementById("st-name").value = station.name;
   reportHint.textContent = `Pin placed near ${document.getElementById("st-city").value}. Add the fuel details below.`;
   reportForm.hidden = false;
@@ -515,10 +516,12 @@ document.getElementById("cancel-form").addEventListener("click", closeReportFlow
 reportForm.addEventListener("submit", async event => {
   event.preventDefault();
   const submitButton = reportForm.querySelector('button[type="submit"]');
+  const stationId = document.getElementById("st-id").value;
   submitButton.disabled = true;
   reportStatus.textContent = "";
   try {
     await addStation({
+      stationId,
       name: document.getElementById("st-name").value.trim(),
       city: document.getElementById("st-city").value,
       lat: Number(document.getElementById("st-lat").value),
@@ -526,7 +529,9 @@ reportForm.addEventListener("submit", async event => {
       fuelType: fuelSelect.value,
       price: document.getElementById("st-price").value
     });
-    reportStatus.textContent = "Your station and price report were submitted for review.";
+    reportStatus.textContent = stationId
+      ? "Your price report was submitted for review."
+      : "Your station and price report were submitted for review.";
     reportForm.reset();
     reportForm.hidden = true;
     if (pendingMarker) {
