@@ -40,11 +40,11 @@ function renderVehicles(vehicles) {
       <div class="vehicle-card-header">
         <div>
           <h3>${escapeHtml(vehicle.name)}</h3>
-          <p class="vehicle-card-type">${escapeHtml(vehicle.type)} · ${escapeHtml(vehicle.fuelType)}</p>
+          <p class="vehicle-card-type">${escapeHtml(vehicle.type)}</p>
         </div>
         <details class="vehicle-actions">
-          <summary class="icon-button" aria-label="Actions for ${escapeHtml(vehicle.name)}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+          <summary class="icon-button" aria-label="Vehicle options">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
           </summary>
           <div class="vehicle-action-menu">
             <button type="button" class="vehicle-remove" data-id="${escapeHtml(vehicle.id)}">Remove vehicle</button>

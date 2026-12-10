@@ -585,6 +585,23 @@
   display: none;
 }
 
+.vehicle-actions .icon-button {
+  color: var(--text);
+}
+
+[data-theme="dark"] .vehicle-actions .icon-button {
+  color: #fff;
+}
+
+.vehicle-actions .icon-button:hover {
+  background: var(--surface-2);
+}
+
+.vehicle-actions .icon-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .vehicle-action-menu {
   position: absolute;
   z-index: 20;
@@ -627,14 +644,13 @@
 
 .vehicle-card-footer {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-8);
 }
 
 .vehicle-efficiency {
-  display: grid;
-  gap: 2px;
+  display: inline;
 }
 
 .vehicle-efficiency strong {
@@ -643,6 +659,7 @@
 }
 
 .vehicle-efficiency span {
+  margin-left: var(--space-4);
   color: var(--text-muted);
   font-size: var(--text-13);
 }
