@@ -12,6 +12,7 @@ export const stations = new Map([
         }]
 ]);
 export const priceReports = new Map();
+export const priceConfirmations = new Map();
 export const availabilityReports = new Map();
 export const trips = new Map();
 export const refuels = new Map();
@@ -50,6 +51,7 @@ export function resetStore() {
         createdBy: "system"
     });
     priceReports.clear();
+    priceConfirmations.clear();
     availabilityReports.clear();
     trips.clear();
     refuels.clear();

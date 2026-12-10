@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 import { validatePassword as validatePasswordPolicy } from "../src/password-policy.js";
-import { priceReports, resetStore, users, vehicles } from "../src/store.js";
+import { priceConfirmations, priceReports, resetStore, users, vehicles } from "../src/store.js";
 
 if (!process.env.JWT_SECRET) process.env.JWT_SECRET = "test-jwt-secret-with-at-least-32-characters";
 const { app } = await import("../src/app.js");
@@ -176,6 +176,43 @@ test("guests can read approved station prices without contributor details", asyn
   assert.equal(publicStations.body[0].priceReports[0].price, 58);
   assert.equal("userId" in publicStations.body[0].priceReports[0], false);
   assert.equal("createdBy" in publicStations.body[0], false);
+});
+
+test("price report confirmations are unique per user and exclude the author", async () => {
+  const author = await request(app).post("/api/auth/register")
+    .send({ email: "confirm-author@example.com", password: "Valid-pass1!", displayName: "Author" }).expect(201);
+  const reviewer = await request(app).post("/api/auth/register")
+    .send({ email: "confirm-reviewer@example.com", password: "Valid-pass1!", displayName: "Reviewer" }).expect(201);
+  const confirmer = await request(app).post("/api/auth/register")
+    .send({ email: "confirm-user@example.com", password: "Valid-pass1!", displayName: "Confirmer" }).expect(201);
+  users.get(reviewer.body.user.id)!.role = "admin";
+
+  const report = await request(app).post("/api/stations/station-demo/price-reports")
+    .set("Authorization", `Bearer ${author.body.accessToken}`)
+    .send({ fuelType: "Diesel", price: 58 }).expect(201);
+  await request(app).put(`/api/price-reports/${report.body.id}/verify`)
+    .set("Authorization", `Bearer ${reviewer.body.accessToken}`)
+    .send({ verified: true }).expect(200);
+
+  await request(app).post(`/api/price-reports/${report.body.id}/confirm`)
+    .set("Authorization", `Bearer ${author.body.accessToken}`).expect(403);
+  const confirmationHeaders = { Authorization: `Bearer ${confirmer.body.accessToken}` };
+  const first = await request(app).post(`/api/price-reports/${report.body.id}/confirm`)
+    .set(confirmationHeaders).expect(200);
+  assert.deepEqual(first.body, { confirmationCount: 1, alreadyConfirmed: false });
+  const duplicate = await request(app).post(`/api/price-reports/${report.body.id}/confirm`)
+    .set(confirmationHeaders).expect(200);
+  assert.deepEqual(duplicate.body, { confirmationCount: 1, alreadyConfirmed: true });
+
+  const publicStations = await request(app).get("/api/public/stations").expect(200);
+  assert.equal(publicStations.body[0].priceReports[0].confirmationCount, 1);
+  const savedConfirmation = [...priceConfirmations.values()][0];
+  assert.equal(savedConfirmation.id.includes(confirmer.body.user.id), false);
+  await request(app).delete("/api/users/me")
+    .set(confirmationHeaders)
+    .send({ currentPassword: "Valid-pass1!", confirmation: "DELETE" })
+    .expect(204);
+  assert.equal([...priceConfirmations.values()][0].userId, "deleted-account");
 });
 
 test("vehicle records are private to their owner", async () => {

@@ -254,14 +254,14 @@ html[data-theme="dark"] .map-page .button-primary {
 }
 
 .filter-pill:hover {
-  border-color: var(--navy);
+  border-color: var(--accent);
   color: var(--text);
 }
 
 .filter-pill.is-active {
-  border-color: var(--navy);
-  background: var(--navy);
-  color: var(--on-navy);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .search-field {
@@ -343,13 +343,24 @@ html[data-theme="dark"] .map-page .button-primary {
   background: var(--surface);
   box-shadow: var(--shadow-card);
   color: var(--text);
-  cursor: pointer;
   text-align: left;
   transition: border-color .18s, background-color .18s, transform .18s, box-shadow .18s;
 }
 
+.station-card-main {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
 .station-card:hover,
-.station-card:focus-visible,
+.station-card:focus-within,
 .station-card.is-highlighted {
   border-color: var(--accent);
   background: var(--surface-2);
@@ -452,6 +463,90 @@ html[data-theme="dark"] .map-page .button-primary {
 }
 
 .station-updated {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.freshness-fresh {
+  color: var(--good);
+}
+
+.freshness-aging {
+  color: var(--warning, #a15c00);
+}
+
+.freshness-stale {
+  color: var(--bad);
+}
+
+.possibly-outdated-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--bad);
+  border-radius: 999px;
+  color: var(--bad);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.station-trust-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.station-confirm-count,
+.station-confirm-status {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.station-confirm-button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.station-confirm-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.station-confirm-button:disabled {
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+.station-confirm-status {
+  flex: 1 1 100%;
+}
+
+.unreported-section-label {
+  padding: 12px 0 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.unreported-station-card p {
+  margin: 0;
   color: var(--text-muted);
   font-size: 13px;
 }
@@ -529,10 +624,6 @@ html[data-theme="dark"] .map-page .button-primary {
 
 .leaflet-tile {
   outline: 1px solid transparent;
-}
-
-[data-theme="dark"] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
 }
 
 .map-overlay {
@@ -628,12 +719,16 @@ html[data-theme="dark"] .map-page .button-primary {
   height: 14px;
   border: 2px solid var(--surface);
   border-radius: 50%;
-  background: var(--navy);
+  background: var(--good);
   box-shadow: 0 0 0 1px var(--border);
 }
 
-.legend-marker-good {
-  background: var(--good);
+.legend-marker-mid {
+  background: var(--accent);
+}
+
+.legend-marker-high {
+  background: var(--bad);
 }
 
 .price-marker-host {
@@ -642,17 +737,19 @@ html[data-theme="dark"] .map-page .button-primary {
   justify-content: center;
   border: 0;
   background: transparent;
+  overflow: visible;
 }
 
 .price-marker {
+  position: relative;
   display: inline-flex;
-  min-height: 44px;
+  min-height: 36px;
   align-items: center;
   justify-content: center;
-  padding: 0 9px;
-  border: 1.5px solid var(--navy);
-  border-radius: 9px;
-  background: var(--navy);
+  padding: 0 10px;
+  border: 1.5px solid var(--good);
+  border-radius: 999px;
+  background: var(--good);
   box-shadow: var(--shadow-card);
   color: var(--on-navy);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -663,10 +760,33 @@ html[data-theme="dark"] .map-page .button-primary {
   transition: transform .16s, border-color .16s, background-color .16s, color .16s;
 }
 
+.price-marker-pointer {
+  position: absolute;
+  z-index: 0;
+  bottom: -6px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-right: inherit;
+  border-bottom: inherit;
+  background: inherit;
+  pointer-events: none;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.price-marker.is-mid {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.price-marker.is-high {
+  border-color: var(--bad);
+  background: var(--bad);
+}
+
 .price-marker.is-lowest {
-  border-color: var(--good);
-  background: var(--surface);
-  color: var(--good);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--good);
 }
 
 .price-marker.is-highlighted {
@@ -783,6 +903,8 @@ html[data-theme="dark"] .map-page .button-primary {
 
 .station-popup-price {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
   color: var(--text);
@@ -791,6 +913,12 @@ html[data-theme="dark"] .map-page .button-primary {
 
 .station-popup-price strong {
   font-variant-numeric: tabular-nums;
+}
+
+.station-popup-price small {
+  width: 100%;
+  color: var(--text-muted);
+  font-size: 11px;
 }
 
 .station-popup-actions {
@@ -891,6 +1019,7 @@ html[data-theme="dark"] .map-page .button-primary {
     border-radius: var(--radius) var(--radius) 0 0;
     background: var(--surface);
     cursor: pointer;
+    touch-action: none;
   }
 
   .sheet-grab {

@@ -105,12 +105,8 @@ html[data-theme="dark"] #app-nav .pv-nav-logo {
 }
 
 #app-nav .pv-nav-link.is-active {
-  background: var(--pv-surface-2);
-  color: var(--pv-navy);
-}
-
-html[data-theme="dark"] #app-nav .pv-nav-link.is-active {
-  color: var(--pv-text);
+  background: var(--pv-accent);
+  color: var(--accent-text);
 }
 
 #app-nav .pv-nav-dropdown {
@@ -311,13 +307,8 @@ html[data-theme="dark"] #app-nav .pv-avatar {
 }
 
 #app-nav .pv-menu-item.is-active {
-  background: var(--pv-surface-2);
-  color: var(--pv-navy);
-}
-
-html[data-theme="dark"] #app-nav .pv-menu-item.is-active,
-html[data-theme="dark"] #app-nav .pv-drawer-link.is-active {
-  color: var(--pv-text);
+  background: var(--pv-accent);
+  color: var(--accent-text);
 }
 
 #app-nav .pv-mobile-toggle {
@@ -385,8 +376,8 @@ html[data-theme="dark"] #app-nav .pv-drawer-link.is-active {
 }
 
 #app-nav .pv-drawer-link.is-active {
-  background: var(--pv-surface-2);
-  color: var(--pv-navy);
+  background: var(--pv-accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 

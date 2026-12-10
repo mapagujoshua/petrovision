@@ -36,6 +36,7 @@ export interface PriceReport {
   userId: string;
   fuelType: string;
   price: number;
+  confirmationCount?: number;
   reportedAt: string;
   verified: boolean;
   status: "pending" | "approved" | "rejected";

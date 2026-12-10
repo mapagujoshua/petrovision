@@ -40,6 +40,33 @@ const API_BASE = (isLocalDevelopment ? localApiUrl : configuredApiUrl || `${loca
 const SESSION_KEY = "petrovision-api-session";
 let sessionRefreshPromise;
 let accessTokenInMemory;
+const stationCoordinateWarnings = new Set();
+
+function getStationCoordinates(station) {
+  const rawLat = station.latitude ?? station.lat;
+  const rawLng = station.longitude ?? station.lng;
+  const lat = rawLat === null || rawLat === undefined || rawLat === "" ? NaN : Number(rawLat);
+  const lng = rawLng === null || rawLng === undefined || rawLng === "" ? NaN : Number(rawLng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 4.5 || lat > 21.5 || lng < 116 || lng > 127) {
+    const id = String(station.id ?? "unknown");
+    if (!stationCoordinateWarnings.has(id)) {
+      console.warn(`Ignoring station ${id}: coordinates are missing, invalid, or outside the Philippines.`);
+      stationCoordinateWarnings.add(id);
+    }
+    return null;
+  }
+  return { lat, lng };
+}
+
+function getPriceFreshness(value) {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp) || timestamp > Date.now()) return { level: "unknown", ageDays: null };
+  const ageDays = Math.floor((Date.now() - timestamp) / 86400000);
+  return {
+    level: ageDays < 3 ? "fresh" : ageDays <= 14 ? "aging" : "stale",
+    ageDays
+  };
+}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -240,25 +267,27 @@ async function deleteVehicle(id) { return apiDelete(`/vehicles/${encodeURICompon
 function mapStationRecords(records) {
   return records.flatMap(station => {
     const reports = station.priceReports?.length ? station.priceReports : [null];
+    const coordinates = getStationCoordinates(station);
     return reports.map(report => {
       const availability = station.availabilityReports?.find(item => item.fuelType === report?.fuelType)
         || station.availabilityReports?.[0];
       return ({
       id: station.id,
+      reportId: report?.id ?? null,
       name: station.name,
       city: station.address,
       address: station.address,
-      lat: station.latitude,
-      lng: station.longitude,
+      lat: coordinates?.lat ?? null,
+      lng: coordinates?.lng ?? null,
       fuelType: report?.fuelType || "",
       price: report?.price ?? 0,
+      confirmationCount: report?.confirmationCount ?? 0,
       availability: availability?.status || (availability ? (availability.available ? "In Stock" : "Out of Stock") : "Unknown"),
       submittedBy: report?.userId,
       date: report?.reportedAt || station.createdAt || "",
       verified: station.verified,
       approvalStatus: station.verified ? "Approved" : "Pending",
       reportApprovalStatus: report?.status ? report.status[0].toUpperCase() + report.status.slice(1) : "",
-      reportId: report?.id,
       priceReports: station.priceReports || [],
       availabilityReports: station.availabilityReports || []
       });
@@ -270,6 +299,9 @@ async function getStations() {
 }
 async function getPublicStations() {
   return mapStationRecords(await apiGet("/public/stations"));
+}
+async function confirmPriceReport(reportId) {
+  return apiPost(`/price-reports/${encodeURIComponent(reportId)}/confirm`, {});
 }
 async function addStation(fields) {
   const priceReport = {

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import bcrypt from "bcryptjs";
@@ -11,7 +11,7 @@ import { firebase } from "./firebase.js";
 import { PASSWORD_POLICY_MESSAGE, validatePassword } from "./password-policy.js";
 import { createSession, createUser, deleteUserAccount, findUserByEmail, getAllUsers, getSessionOwner, getUser, revokeSession, revokeUserSessions, saveUser } from "./auth-store.js";
 import { deleteRecord, loadCollection, loadMatchingRecords, loadOwnedRecords, loadRecord, saveRecord } from "./feature-store.js";
-import { auditLogs, availabilityReports, notifications, notificationSubscriptions, priceReports, refuels, redemptions, rewardAccounts, rewardRules, rewards, stations, trips, users, vehicles } from "./store.js";
+import { auditLogs, availabilityReports, notifications, notificationSubscriptions, priceConfirmations, priceReports, refuels, redemptions, rewardAccounts, rewardRules, rewards, stations, trips, users, vehicles } from "./store.js";
 
 const app = express();
 const configuredJwtSecret = process.env.JWT_SECRET;
@@ -179,16 +179,21 @@ async function deleteUserPrivateRecords<T extends { id: string }>(
 }
 
 async function anonymizeUserContributions(userId: string) {
-  const [userPriceReports, userAvailabilityReports, userStations, userAuditLogs] = await Promise.all([
+  const [userPriceReports, userAvailabilityReports, userStations, userAuditLogs, userPriceConfirmations] = await Promise.all([
     loadMatchingRecords("priceReports", priceReports, "userId", userId),
     loadMatchingRecords("availabilityReports", availabilityReports, "userId", userId),
     loadMatchingRecords("stations", stations, "createdBy", userId),
-    loadMatchingRecords("auditLogs", auditLogs, "actorUserId", userId)
+    loadMatchingRecords("auditLogs", auditLogs, "actorUserId", userId),
+    loadMatchingRecords("priceConfirmations", priceConfirmations, "userId", userId)
   ]);
   await Promise.all([
     ...userPriceReports.map((report) => saveRecord("priceReports", priceReports, report.id, { ...report, userId: "deleted-account" })),
     ...userAvailabilityReports.map((report) => saveRecord("availabilityReports", availabilityReports, report.id, { ...report, userId: "deleted-account" })),
     ...userStations.map((station) => saveRecord("stations", stations, station.id, { ...station, createdBy: "deleted-account" })),
+    ...userPriceConfirmations.map((confirmation) => saveRecord("priceConfirmations", priceConfirmations, confirmation.id, {
+      ...confirmation,
+      userId: "deleted-account"
+    })),
     ...userAuditLogs.map((log) => saveRecord("auditLogs", auditLogs, log.id, {
       ...log,
       actorUserId: "deleted-account",
@@ -509,7 +514,15 @@ app.get("/api/public/stations", async (_req, res) => {
       longitude: station.longitude,
       verified: station.verified,
       priceReports: [...latestPrices.values()]
-        .map(({ id, stationId, fuelType, price, reportedAt, verified }) => ({ id, stationId, fuelType, price, reportedAt, verified })),
+        .map(({ id, stationId, fuelType, price, reportedAt, verified, confirmationCount }) => ({
+          id,
+          stationId,
+          fuelType,
+          price,
+          reportedAt,
+          verified,
+          confirmationCount: Number.isSafeInteger(confirmationCount) && Number(confirmationCount) > 0 ? confirmationCount : 0
+        })),
       availabilityReports: [...availabilityReports.values()]
         .filter((report) => report.stationId === station.id && report.reviewStatus === "approved")
         .sort((a, b) => b.reportedAt.localeCompare(a.reportedAt))
@@ -550,6 +563,58 @@ app.post("/api/stations/:id/price-reports", authenticate, async (req, res) => {
   const pointsAwarded = await awardContribution(req.auth!.userId, "price-report");
   await recordAudit(req.auth!.userId, "price-report.submitted", "price-report", report.id, { stationId: report.stationId, status: report.status, pointsAwarded });
   return res.status(201).json(report);
+});
+
+app.post("/api/price-reports/:id/confirm", authenticate, async (req, res) => {
+  const reportId = routeId(req);
+  const userId = req.auth!.userId;
+  const confirmationId = createHash("sha256").update(`${reportId}:${userId}`).digest("hex");
+
+  if (!firebase) {
+    const report = priceReports.get(reportId);
+    if (!report || report.status !== "approved" || !report.verified) {
+      return res.status(404).json({ error: "Approved price report not found" });
+    }
+    if (report.userId === userId) return res.status(403).json({ error: "You cannot confirm your own report" });
+    const alreadyConfirmed = priceConfirmations.has(confirmationId);
+    const currentCount = Number.isSafeInteger(report.confirmationCount) && Number(report.confirmationCount) > 0
+      ? Number(report.confirmationCount)
+      : 0;
+    if (!alreadyConfirmed) {
+      priceConfirmations.set(confirmationId, { id: confirmationId, reportId, userId, confirmedAt: new Date().toISOString() });
+      report.confirmationCount = currentCount + 1;
+    }
+    return res.json({ confirmationCount: alreadyConfirmed ? currentCount : currentCount + 1, alreadyConfirmed });
+  }
+
+  const reportRef = firebase.firestore.collection("priceReports").doc(reportId);
+  const confirmationRef = firebase.firestore.collection("priceConfirmations").doc(confirmationId);
+  const result = await firebase.firestore.runTransaction(async (transaction) => {
+    const [reportSnapshot, confirmationSnapshot] = await Promise.all([
+      transaction.get(reportRef),
+      transaction.get(confirmationRef)
+    ]);
+    if (!reportSnapshot.exists) return { status: "missing" as const, confirmationCount: 0 };
+    const report = reportSnapshot.data() as PriceReport;
+    if (report.status !== "approved" || !report.verified) return { status: "missing" as const, confirmationCount: 0 };
+    if (report.userId === userId) return { status: "own-report" as const, confirmationCount: 0 };
+    const currentCount = Number.isSafeInteger(report.confirmationCount) && Number(report.confirmationCount) > 0
+      ? Number(report.confirmationCount)
+      : 0;
+    if (confirmationSnapshot.exists) return { status: "already-confirmed" as const, confirmationCount: currentCount };
+
+    const confirmationCount = currentCount + 1;
+    transaction.create(confirmationRef, { id: confirmationId, reportId, userId, confirmedAt: new Date().toISOString() });
+    transaction.update(reportRef, { confirmationCount });
+    return { status: "confirmed" as const, confirmationCount };
+  });
+
+  if (result.status === "missing") return res.status(404).json({ error: "Approved price report not found" });
+  if (result.status === "own-report") return res.status(403).json({ error: "You cannot confirm your own report" });
+  return res.json({
+    confirmationCount: result.confirmationCount,
+    alreadyConfirmed: result.status === "already-confirmed"
+  });
 });
 
 app.get("/api/stations/:id/price-reports", authenticate, async (req, res) => {

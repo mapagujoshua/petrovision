@@ -314,8 +314,8 @@ function initContactForm() {
 function validPriceReports(stations) {
   const uniqueStations = Array.from(new Map(stations.map(station => [station.id, station])).values());
   return uniqueStations.flatMap(station => (station.priceReports || []).map(report => {
-    const rawLat = station.lat ?? station.latitude;
-    const rawLng = station.lng ?? station.longitude;
+    const rawLat = station.lat;
+    const rawLng = station.lng;
     const lat = rawLat === null || rawLat === undefined || rawLat === "" ? null : Number(rawLat);
     const lng = rawLng === null || rawLng === undefined || rawLng === "" ? null : Number(rawLng);
     return {
@@ -323,8 +323,8 @@ function validPriceReports(stations) {
       stationId: station.id,
       name: station.name,
       city: station.city || station.address,
-      lat: Number.isFinite(lat) && lat >= -90 && lat <= 90 ? lat : null,
-      lng: Number.isFinite(lng) && lng >= -180 && lng <= 180 ? lng : null,
+      lat: Number.isFinite(lat) && lat >= 4.5 && lat <= 21.5 ? lat : null,
+      lng: Number.isFinite(lng) && lng >= 116 && lng <= 127 ? lng : null,
       reportedAt: report.reportedAt || report.date || ""
     };
   })).filter(report => Number.isFinite(Number(report.price)) && Number(report.price) > 0);
@@ -340,13 +340,14 @@ function formatPrice(price) {
 }
 
 function formatRelativeTime(timestamp) {
+  if (timestamp > Date.now()) return "Date needs review";
   const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
   if (minutes < 1) return "Just now";
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours} hr ago`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days} days ago`;
+  if (days < 7)   return `${days} day${days === 1 ? "" : "s"} ago`;
   return new Date(timestamp).toLocaleDateString();
 }
 
@@ -412,18 +413,20 @@ function renderLoadingRows() {
 
 function renderTable() {
   const query = document.getElementById("station-search").value.trim().toLocaleLowerCase();
+  const visible = priceReports
+    .filter(report => !selectedFuel || report.fuelType === selectedFuel)
+    .filter(report => !query || `${report.name} ${report.city || ""} ${report.fuelType}`.toLocaleLowerCase().includes(query))
+    .sort((a, b) => Number(a.price) - Number(b.price)
+      || (reportTimestamp(b) || 0) - (reportTimestamp(a) || 0));
   const lowestByFuel = new Map();
-  priceReports.forEach(report => {
+  const countByFuel = new Map();
+  visible.forEach(report => {
     const currentLowest = lowestByFuel.get(report.fuelType);
     if (!currentLowest || Number(report.price) < currentLowest) {
       lowestByFuel.set(report.fuelType, Number(report.price));
     }
+    countByFuel.set(report.fuelType, (countByFuel.get(report.fuelType) || 0) + 1);
   });
-
-  const visible = priceReports
-    .filter(report => !selectedFuel || report.fuelType === selectedFuel)
-    .filter(report => !query || `${report.name} ${report.city || ""} ${report.fuelType}`.toLocaleLowerCase().includes(query))
-    .sort((a, b) => Number(a.price) - Number(b.price));
   const tableBody = document.getElementById("price-table-body");
   const loadStatus = document.getElementById("price-load-status");
 
@@ -451,8 +454,9 @@ function renderTable() {
   }
 
   tableBody.innerHTML = visible.map(report => {
-    const isLowest = Number(report.price) === lowestByFuel.get(report.fuelType);
+    const isLowest = countByFuel.get(report.fuelType) >= 2 && Number(report.price) === lowestByFuel.get(report.fuelType);
     const timestamp = reportTimestamp(report);
+    const freshness = getPriceFreshness(report.reportedAt);
     const initial = escapeHtml(String(report.name || "P").trim().charAt(0).toLocaleUpperCase());
     return `
       <tr>
@@ -469,7 +473,10 @@ function renderTable() {
           ${isLowest ? '<span class="lowest-badge">Lowest</span>' : ""}
         </td>
         <td class="numeric-cell distance-cell">${formatDistance(report)}</td>
-        <td class="updated-cell">${timestamp ? escapeHtml(formatRelativeTime(timestamp)) : "—"}</td>
+        <td class="updated-cell freshness-${freshness.level}">
+          ${timestamp ? escapeHtml(formatRelativeTime(timestamp)) : "Date unavailable"}
+          ${freshness.level === "stale" ? '<span class="stale-price-tag">Possibly outdated</span>' : ""}
+        </td>
       </tr>
     `;
   }).join("");

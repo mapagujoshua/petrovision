@@ -14,6 +14,7 @@ export const stations = new Map<string, Station>([
   }]
 ]);
 export const priceReports = new Map<string, PriceReport>();
+export const priceConfirmations = new Map<string, { id: string; reportId: string; userId: string; confirmedAt: string }>();
 export const availabilityReports = new Map<string, AvailabilityReport>();
 export const trips = new Map<string, Trip>();
 export const refuels = new Map<string, Refuel>();
@@ -53,6 +54,7 @@ export function resetStore(): void {
     createdBy: "system"
   });
   priceReports.clear();
+  priceConfirmations.clear();
   availabilityReports.clear();
   trips.clear();
   refuels.clear();

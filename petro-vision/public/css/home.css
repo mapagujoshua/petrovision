@@ -623,8 +623,7 @@ button {
 }
 
 .refresh-button svg,
-.location-button svg,
-.price-search svg {
+.location-button svg {
   flex: 0 0 auto;
 }
 
@@ -663,23 +662,31 @@ button {
 }
 
 .fuel-tab.is-active {
-  border-color: var(--navy);
-  color: var(--on-navy);
-  background: var(--navy);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
 }
 
 .price-search {
+  position: relative;
   display: flex;
   flex: 1 1 220px;
   min-width: 180px;
   height: 40px;
   align-items: center;
-  gap: var(--space-8);
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text-muted);
   background: var(--surface);
+}
+
+.price-search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .price-search:focus-within {
@@ -691,7 +698,7 @@ button {
   width: 100%;
   min-width: 0;
   height: 100%;
-  padding: 0;
+  padding: 0 0 0 28px;
   border: 0;
   outline: 0;
   color: var(--text);
@@ -833,10 +840,34 @@ button {
   margin-left: var(--space-8);
   padding: 3px 8px;
   border-radius: var(--radius);
-  color: var(--text);
-  background: var(--surface-2);
+  color: var(--good);
+  background: var(--good-bg);
   font-size: 12px;
   font-weight: 700;
+}
+
+.price-table .updated-cell.freshness-fresh {
+  color: var(--good);
+}
+
+.price-table .updated-cell.freshness-aging {
+  color: var(--warning);
+}
+
+.price-table .updated-cell.freshness-stale {
+  color: var(--bad);
+}
+
+.stale-price-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--bad);
+  border-radius: 999px;
+  color: var(--bad);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .fuel-pill {
