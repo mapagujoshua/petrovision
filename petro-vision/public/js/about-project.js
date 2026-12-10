@@ -1,88 +1,57 @@
 const PROJECT_TEAM = [
   {
     name: "Joshua Eldrick Mapagu",
+    initials: "JM",
     role: "Project Leader & Backend",
-    isLeader: true,
-    photo: "",
-    contributions: [
-      "Led the team: set the project scope, divided tasks, and tracked progress and deadlines",
-      "Designed the overall system architecture and how the web app, mobile app, and API connect",
-      "Built core backend features such as price reporting, the trip cost calculation, and user data handling",
-      "Coordinated integration between the frontend and the API and handled the final deployment",
-      "Presented and represented the project to our instructor"
-    ],
-    contacts: { email: "", linkedin: "", github: "", portfolio: "" }
+    did: "Led the team by setting the project scope, dividing tasks, and tracking progress and deadlines. Designed the overall system architecture and how the web app, mobile app, and API connect. Built core backend features such as price reporting, trip cost calculation, and user data handling, coordinated the integration between the frontend and the API, handled the final deployment, and presented the project to our instructor.",
+    links: { github: "https://github.com/mapagujoshua", portfolio: "joshuaeldrick-portfolio.vercel.app", linkedin: "https://www.linkedin.com/in/joshua-eldrick-mapagu-930507400/", email: "joshuaeldrick@gmail.com" }
   },
   {
     name: "John Maverick Josue",
+    initials: "JJ",
     role: "Backend Developer",
-    photo: "",
-    contributions: [
-      "Built REST API endpoints for stations, fuel prices, users, and rewards",
-      "Set up and structured the database, including Firestore collections and security rules",
-      "Implemented authentication and the price freshness logic",
-      "Connected notification and alert features to the backend"
-    ],
-    contacts: { email: "", linkedin: "", github: "", portfolio: "" }
+    did: "Built the REST API endpoints for stations, fuel prices, users, and rewards. Set up and structured the database, including the Firestore collections and security rules, and implemented authentication and the price freshness logic. Also connected the notification and alert features to the backend.",
+    links: { github: "", portfolio: "", linkedin: "", email: "" }
   },
   {
     name: "Greta Loreine Fuentes",
+    initials: "GF",
     role: "Frontend Developer",
-    photo: "",
-    contributions: [
-      "Designed and built the user interface, including the map view, station cards, filters, and the trip cost screen",
-      "Implemented the light and dark themes and made the layouts responsive",
-      "Connected the interface to the API and handled loading, empty, and error states",
-      "Built the vehicle garage, history, and rewards screens"
-    ],
-    contacts: { email: "", linkedin: "", github: "", portfolio: "" }
+    did: "Designed and built the user interface, including the map view, station cards, filters, and the trip cost screen. Implemented the light and dark themes, made the layouts responsive, and built the vehicle garage, history, and rewards screens. Connected the interface to the API and handled loading, empty, and error states.",
+    links: { github: "", portfolio: "", linkedin: "", email: "" }
   },
   {
     name: "Richmond Halili",
+    initials: "RH",
     role: "Documentation",
-    photo: "",
-    contributions: [
-      "Wrote and organized the project paper, including the background, objectives, scope, and system design sections",
-      "Prepared diagrams, feature descriptions, and the technical write-up",
-      "Kept the team's records, meeting notes, and revisions up to date",
-      "Helped prepare the presentation materials"
-    ],
-    contacts: { email: "", linkedin: "", github: "", portfolio: "" }
+    did: "Wrote and organized the project paper, including the background, objectives, scope, and system design sections. Prepared the diagrams, feature descriptions, and technical write-up, kept the team's records, meeting notes, and revisions up to date, and helped prepare the presentation materials.",
+    links: { github: "", portfolio: "", linkedin: "", email: "" }
   },
   {
     name: "Luis Gabriel Villanueva",
+    initials: "LV",
     role: "QA & Testing",
-    photo: "",
-    contributions: [
-      "Created test cases and tested every main feature across the web and mobile app",
-      "Found, logged, and retested bugs, including UI and data issues",
-      "Checked the app on different screen sizes and in both themes",
-      "Verified that fixes worked before each release"
-    ],
-    contacts: { email: "", linkedin: "", github: "", portfolio: "" }
+    did: "Created test cases and tested every main feature across the web and mobile app. Found, logged, and retested bugs, including UI and data issues, checked the app on different screen sizes and in both themes, and verified that fixes worked before each release.",
+    links: { github: "", portfolio: "", linkedin: "", email: "" }
   }
 ];
 
 const CONTACT_METHODS = [
   {
-    key: "email",
-    label: "Email",
-    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
-  },
-  {
-    key: "linkedin",
-    label: "LinkedIn",
-    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10v7m0-10v.01M12 17v-4a3 3 0 0 1 6 0v4m-6-4v4"/></svg>'
-  },
-  {
     key: "github",
     label: "GitHub",
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.2-6-2.5m12 5v-3.1a2.7 2.7 0 0 0-.8-2.1c2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.5 7a4.3 4.3 0 0 0-.1-3.2S17.4 3.5 15 5a12 12 0 0 0-6 0C6.6 3.5 5.6 3.8 5.6 3.8A4.3 4.3 0 0 0 5.5 7a4.7 4.7 0 0 0-1.2 3.3c0 4.7 2.8 5.7 5.5 6A2.7 2.7 0 0 0 9 18.4v3.1"/></svg>'
   },
+  { key: "portfolio", label: "Portfolio" },
   {
-    key: "portfolio",
-    label: "Portfolio",
-    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5V3h8v2M3 10h18m-12 0v2h6v-2"/></svg>'
+    key: "linkedin",
+    label: "LinkedIn",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9v9m0-12v.01M10 18v-5a3 3 0 0 1 6 0v5m-6-8v8"/></svg>'
+  },
+  {
+    key: "email",
+    label: "Email",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
   }
 ];
 
@@ -94,11 +63,6 @@ function escapeHtml(value) {
     '"': "&quot;",
     "'": "&#39;"
   })[character]);
-}
-
-function teamInitials(name) {
-  const parts = name.trim().split(/\s+/);
-  return `${parts[0]?.[0] || ""}${parts.length > 1 ? parts[parts.length - 1][0] : ""}`.toLocaleUpperCase();
 }
 
 function contactHref(key, value) {
@@ -117,37 +81,37 @@ function contactHref(key, value) {
 
 function renderContactLinks(member) {
   const links = CONTACT_METHODS.map(method => {
-    const href = contactHref(method.key, member.contacts[method.key] || "");
+    const href = contactHref(method.key, member.links[method.key] || "");
     if (!href) return "";
     const external = method.key === "email" ? "" : ' target="_blank" rel="noopener noreferrer"';
-    return `<a class="team-contact-link" href="${escapeHtml(href)}" aria-label="${method.label} ${escapeHtml(member.name)}"${external}>${method.icon}</a>`;
+    const label = method.key === "email"
+      ? `Email ${member.name}`
+      : `${method.label} profile for ${member.name}`;
+    const content = method.icon
+      ? `${method.icon}<span>${method.label}</span>`
+      : method.label;
+    return `<a class="team-contact-link" href="${escapeHtml(href)}" aria-label="${escapeHtml(label)}"${external}>${content}</a>`;
   }).join("");
-  return links ? `<nav class="team-contact-links" aria-label="Contact ${escapeHtml(member.name)}">${links}</nav>` : "";
+  return links;
 }
 
-function renderTeamCard(member) {
-  const avatar = member.photo
-    ? `<img class="team-photo" src="${escapeHtml(member.photo)}" alt="${escapeHtml(member.name)}">`
-    : `<span class="team-avatar" aria-hidden="true">${escapeHtml(teamInitials(member.name))}</span>`;
-  const contributions = member.contributions.length
-    ? member.contributions.map(item => `<li>${escapeHtml(item)}</li>`).join("")
-    : "<li>Contribution details coming soon.</li>";
-
+function renderTeamCard(member, index) {
+  const isLeader = index === 0;
   return `
-    <article class="card project-team-card${member.isLeader ? " is-project-leader" : ""}">
+    <article class="card project-team-card${isLeader ? " is-project-leader" : ""}">
       <header class="team-card-heading">
-        ${avatar}
+        <span class="team-avatar" aria-hidden="true">${escapeHtml(member.initials)}</span>
         <div>
           <h3>${escapeHtml(member.name)}</h3>
           <p class="team-card-role">${escapeHtml(member.role)}</p>
         </div>
-        ${member.isLeader ? '<span class="team-leader-badge">Project Leader</span>' : ""}
+        ${isLeader ? '<span class="team-leader-badge">Project Leader</span>' : ""}
       </header>
       <section class="team-contributions" aria-label="Contributions by ${escapeHtml(member.name)}">
         <h4>What I did</h4>
-        <ul>${contributions}</ul>
+        <p>${escapeHtml(member.did)}</p>
       </section>
-      ${renderContactLinks(member)}
+      <div class="team-contact-links">${renderContactLinks(member)}</div>
     </article>
   `;
 }
