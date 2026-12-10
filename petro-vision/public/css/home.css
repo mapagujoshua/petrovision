@@ -1087,6 +1087,10 @@ button {
   line-height: 1.75;
 }
 
+.about-project-button {
+  margin-top: var(--space-24);
+}
+
 .about-card,
 .how-card,
 .contact-form-card {

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn how PetroVision began, meet the National University student team, and explore the technologies behind the project.">
+  <title>About this project | PetroVision</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app-nav.css">
+  <link rel="stylesheet" href="css/about-project.css">
+  <script src="components/app-nav.js"></script>
+</head>
+<body>
+  <div id="app-nav"></div>
+
+  <main class="project-page page-main">
+    <div class="container">
+      <a class="project-back-link" href="home.html"><span aria-hidden="true">←</span> Back to PetroVision</a>
+
+      <header class="project-hero">
+        <p class="project-eyebrow">National University · BSIT Mobile and Web Application</p>
+        <h1>About this project</h1>
+        <p class="project-lead">PetroVision is a school project at National University, created as part of the BSIT Mobile and Web Application program. It explores how a community-powered service can help drivers find and compare fuel prices.</p>
+      </header>
+
+      <section class="project-section" aria-labelledby="project-story-title">
+        <div class="project-section-heading">
+          <p class="project-eyebrow">Our journey</p>
+          <h2 id="project-story-title">How it started</h2>
+        </div>
+        <ol class="project-timeline">
+          <li><span class="timeline-step">01</span><div><h3>Idea</h3><p>We wanted to make current fuel prices easier for drivers to find.</p></div></li>
+          <li><span class="timeline-step">02</span><div><h3>Design</h3><p>We planned a simple way to browse stations and compare community reports.</p></div></li>
+          <li><span class="timeline-step">03</span><div><h3>Build</h3><p>We developed the map, station information, and fuel-price reporting experience.</p></div></li>
+          <li><span class="timeline-step">04</span><div><h3>Test</h3><p>We reviewed the experience, tested key flows, and refined the interface.</p></div></li>
+          <li><span class="timeline-step">05</span><div><h3>Today</h3><p>PetroVision remains a prototype that we continue to improve with feedback.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="project-section" aria-labelledby="team-title">
+        <div class="project-section-heading">
+          <p class="project-eyebrow">What we did</p>
+          <h2 id="team-title">Meet the team</h2>
+          <p>PetroVision was built by a team of five students. Each member owned a part of the system, and we worked together on planning, integration, and testing.</p>
+        </div>
+        <div class="project-team-grid" id="project-team"></div>
+      </section>
+
+      <section class="project-section" aria-labelledby="teamwork-title">
+        <div class="project-section-heading">
+          <p class="project-eyebrow">As a team</p>
+          <h2 id="teamwork-title">Together</h2>
+        </div>
+        <ul class="project-together-list">
+          <li>Brainstormed the idea and defined the problem: fuel prices change often and are hard to compare</li>
+          <li>Chose the tech stack and agreed on the features</li>
+          <li>Reviewed each other's work and tested the final system as a group</li>
+        </ul>
+      </section>
+
+      <section class="project-section" aria-labelledby="built-with-title">
+        <div class="project-section-heading">
+          <p class="project-eyebrow">The toolkit</p>
+          <h2 id="built-with-title">Built with</h2>
+        </div>
+        <ul class="project-tech-list" aria-label="Technologies used">
+          <li><span class="tech-mark tech-mark-code" aria-hidden="true">&lt;/&gt;</span><span>HTML5</span></li>
+          <li><span class="tech-mark tech-mark-css" aria-hidden="true">#</span><span>CSS3</span></li>
+          <li><span class="tech-mark tech-mark-js" aria-hidden="true">JS</span><span>JavaScript</span></li>
+          <li><span class="tech-mark tech-mark-ts" aria-hidden="true">TS</span><span>TypeScript</span></li>
+          <li><span class="tech-mark tech-mark-leaflet" aria-hidden="true">L</span><span>Leaflet</span></li>
+          <li><span class="tech-mark tech-mark-firebase" aria-hidden="true">F</span><span>Firebase</span></li>
+        </ul>
+      </section>
+
+      <aside class="project-prototype-note" aria-label="Prototype note">
+        <span class="prototype-note-icon" aria-hidden="true">!</span>
+        <p><strong>PetroVision is a prototype.</strong> Fuel prices are community-reported and may not always match current pump prices. Please confirm prices with the station.</p>
+      </aside>
+
+      <section class="project-contact" aria-labelledby="project-contact-title">
+        <div>
+          <p class="project-eyebrow">Get in touch</p>
+          <h2 id="project-contact-title">Questions or feedback?</h2>
+          <p>We’d love to hear what you think. Send a message through the PetroVision contact form.</p>
+        </div>
+        <a class="project-contact-link" href="home.html#contact">Send us a message <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <a class="logo logo--sm" href="home.html" aria-label="PetroVision home">Petro<span class="logo-accent">Vision</span></a>
+    <a href="home.html#contact">Questions or feedback?</a>
+    <span>Prices are community reported and subject to change.</span>
+  </footer>
+
+  <script src="js/about-project.js"></script>
+</body>
+</html>

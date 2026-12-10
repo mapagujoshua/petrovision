@@ -10,6 +10,7 @@
     { href: "garage.html", label: "Garage" },
     { href: "alerts.html", label: "Alerts" },
     { href: "availability.html", label: "Availability" },
+    { href: "about-project.html", label: "About this project" },
     { href: "home.html#about", label: "About" },
     { href: "home.html#contact", label: "Contact" }
   ];
