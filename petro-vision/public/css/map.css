@@ -626,6 +626,10 @@ html[data-theme="dark"] .map-page .button-primary {
   outline: 1px solid transparent;
 }
 
+html[data-theme="dark"] .map-page .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
+}
+
 .map-overlay {
   position: absolute;
   z-index: 450;
