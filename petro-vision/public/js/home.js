@@ -121,22 +121,16 @@ function initPageControls() {
 }
 
 function updateNavigation() {
-  const session = getSession();
-  const loggedIn = Boolean(session?.user);
+  const loggedIn = Boolean(getSession()?.user);
   const accountLink = document.getElementById("account-link");
   const footerAccountLink = document.getElementById("footer-account-link");
-  document.querySelectorAll(".home-logo").forEach(link => {
-    link.href = loggedIn ? "map.html" : "home.html";
-  });
-  const rewardsNav = document.getElementById("rewards-nav");
   const contributeLink = document.getElementById("contribute-link");
   const reportIssueLink = document.getElementById("report-issue-link");
 
-  if (rewardsNav) rewardsNav.style.display = loggedIn ? "list-item" : "none";
   [accountLink, footerAccountLink].forEach(link => {
     if (!link) return;
-    link.href = loggedIn ? "profile.html" : "login.html";
-    link.textContent = loggedIn ? "My account" : "Login";
+    link.href = "login.html";
+    link.textContent = "Login";
   });
 
   if (contributeLink && loggedIn) {

@@ -20,6 +20,7 @@
 #app-nav .pv-nav-shell {
   position: relative;
   height: 72px;
+  border-top: 0;
   border-bottom: 1px solid var(--pv-border);
   background: var(--pv-surface);
   transition: box-shadow 180ms ease;
@@ -43,7 +44,7 @@
 
 #app-nav .pv-nav-inner {
   display: flex;
-  width: min(1180px, 100%);
+  width: min(1200px, 100%);
   height: 72px;
   align-items: center;
   gap: 24px;
@@ -107,6 +108,15 @@ html[data-theme="dark"] #app-nav .pv-nav-logo {
 #app-nav .pv-nav-link.is-active {
   background: var(--pv-accent);
   color: var(--accent-text);
+}
+
+#app-nav .pv-guest-primary .pv-nav-link.is-active,
+#app-nav .pv-guest-drawer-primary .pv-drawer-link.is-active {
+  border-bottom-color: var(--pv-accent);
+  background: rgb(244 123 32 / 12%);
+  color: var(--pv-accent);
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 #app-nav .pv-nav-dropdown {
@@ -220,6 +230,46 @@ html[data-theme="dark"] #app-nav .pv-avatar {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+#app-nav .pv-guest-login,
+#app-nav .pv-guest-signup {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 700 14px/1.2 Inter, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#app-nav .pv-guest-login {
+  border: 1px solid var(--pv-border);
+  background: var(--pv-surface);
+  color: var(--pv-text);
+}
+
+#app-nav .pv-guest-signup {
+  border: 1px solid var(--pv-accent);
+  background: var(--pv-accent);
+  color: var(--accent-text);
+}
+
+#app-nav .pv-guest-login:hover {
+  background: var(--pv-surface-2);
+  color: var(--pv-text);
+}
+
+#app-nav .pv-guest-signup:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: var(--accent-text);
+}
+
+#app-nav .pv-guest-drawer-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 #app-nav .pv-chevron {
@@ -339,7 +389,7 @@ html[data-theme="dark"] #app-nav .pv-avatar {
 
 #app-nav .pv-nav-drawer-inner {
   display: grid;
-  width: min(1180px, 100%);
+  width: min(1200px, 100%);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   margin: 0 auto;
@@ -395,6 +445,10 @@ html[data-theme="dark"] #app-nav .pv-avatar {
   #app-nav .pv-nav-primary,
   #app-nav .pv-alert-link,
   #app-nav .pv-profile-dropdown {
+    display: none;
+  }
+
+  #app-nav .pv-guest-actions {
     display: none;
   }
 

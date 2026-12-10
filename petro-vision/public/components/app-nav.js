@@ -119,6 +119,54 @@
   }
 
   function renderNavigation(session) {
+    if (!session?.user) {
+      const onHome = window.location.pathname.toLowerCase().endsWith("/home.html");
+      const onMap = window.location.pathname.toLowerCase().endsWith("/map.html");
+      const onAbout = window.location.pathname.toLowerCase().endsWith("/about-project.html");
+      const onContact = window.location.hash.toLowerCase() === "#contact";
+      return `
+      <header class="pv-nav-shell">
+        <div class="pv-nav-inner">
+          <a class="logo logo--md pv-nav-logo" href="home.html" aria-label="PetroVision home">
+            Petro<span class="logo-accent">Vision</span>
+          </a>
+          <nav class="pv-nav-primary pv-guest-primary" aria-label="Main navigation">
+            <a class="pv-nav-link${onHome ? " is-active" : ""}" href="home.html"${onHome ? ' aria-current="page"' : ""}>Home</a>
+            <a class="pv-nav-link${onMap ? " is-active" : ""}" href="map.html"${onMap ? ' aria-current="page"' : ""}>Map</a>
+            <a class="pv-nav-link${onAbout ? " is-active" : ""}" href="about-project.html"${onAbout ? ' aria-current="page"' : ""}>About</a>
+            <a class="pv-nav-link${onContact ? " is-active" : ""}" href="home.html#contact"${onContact ? ' aria-current="page"' : ""}>Contact</a>
+          </nav>
+          <div class="pv-nav-actions pv-guest-actions">
+            <button class="pv-icon-button pv-theme-toggle" id="pv-theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+              <svg class="pv-icon pv-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+              <svg class="pv-icon pv-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.5A8.5 8.5 0 0 1 8.5 3.8 8.5 8.5 0 1 0 20.2 15.5Z"/></svg>
+            </button>
+            <a class="pv-guest-login" href="login.html">Log in</a>
+            <a class="pv-guest-signup" href="login.html#signup">Sign up</a>
+          </div>
+          <button class="pv-mobile-toggle" id="pv-mobile-toggle" type="button" aria-label="Open navigation menu" aria-controls="pv-mobile-drawer" aria-expanded="false">
+            <svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+        <div class="pv-nav-drawer" id="pv-mobile-drawer" role="region" aria-label="Mobile navigation" hidden>
+          <div class="pv-nav-drawer-inner">
+            <nav class="pv-drawer-group pv-guest-drawer-primary" aria-label="Mobile main navigation">
+              <a class="pv-drawer-link${onHome ? " is-active" : ""}" href="home.html"${onHome ? ' aria-current="page"' : ""}>Home</a>
+              <a class="pv-drawer-link${onMap ? " is-active" : ""}" href="map.html"${onMap ? ' aria-current="page"' : ""}>Map</a>
+              <a class="pv-drawer-link${onAbout ? " is-active" : ""}" href="about-project.html"${onAbout ? ' aria-current="page"' : ""}>About</a>
+              <a class="pv-drawer-link${onContact ? " is-active" : ""}" href="home.html#contact"${onContact ? ' aria-current="page"' : ""}>Contact</a>
+            </nav>
+            <div class="pv-drawer-group pv-guest-drawer-actions">
+              <button class="pv-drawer-link" id="auth-theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Theme</button>
+              <a class="pv-guest-login" href="login.html">Log in</a>
+              <a class="pv-guest-signup" href="login.html#signup">Sign up</a>
+            </div>
+          </div>
+        </div>
+      </header>
+    `;
+    }
+
     const username = session?.user?.displayName?.trim()
       || session?.user?.email?.split("@")[0]
       || "Account";
@@ -323,8 +371,10 @@
       mount.querySelector(".pv-nav-shell")?.classList.toggle("is-scrolled", window.scrollY > 0);
     }, { passive: true });
 
-    document.getElementById("pv-theme-toggle").addEventListener("click", () => {
-      setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    mount.querySelectorAll(".pv-theme-toggle, #auth-theme-toggle").forEach(toggle => {
+      toggle.addEventListener("click", () => {
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
     });
 
     mount.querySelectorAll("[data-logout]").forEach(button => {

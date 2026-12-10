@@ -4,28 +4,59 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Learn how PetroVision began, meet the National University student team, and explore the technologies behind the project.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About this project | PetroVision">
+  <meta property="og:description" content="Meet the team and learn how we built PetroVision, a community-powered fuel price app.">
+  <meta property="og:image" content="images/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="About this project | PetroVision">
+  <meta name="twitter:description" content="Meet the team and learn how we built PetroVision.">
+  <meta name="twitter:image" content="images/hero.webp">
   <title>About this project | PetroVision</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/app-nav.css">
+  <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/about-project.css">
-  <script src="components/app-nav.js"></script>
+  <script src="js/api.js"></script>
+  <script src="components/public-nav.js"></script>
 </head>
-<body>
-  <div id="app-nav"></div>
+<body class="home-page about-project-page">
+  <div id="public-nav"></div>
 
-  <main class="project-page page-main">
-    <div class="container">
-      <a class="project-back-link" href="home.html"><span aria-hidden="true">←</span> Back to PetroVision</a>
+  <main class="home-main project-page">
+    <section class="project-page-hero price-hero" aria-labelledby="project-title">
+      <img class="hero-image" src="images/hero.webp" alt="PetroVision highway background" fetchpriority="high">
+      <div class="hero-image-overlay" aria-hidden="true"></div>
+      <div class="price-hero-inner container">
+        <a class="project-back-link" href="home.html"><span aria-hidden="true">←</span> Back to PetroVision</a>
+        <div class="price-hero-copy">
+          <p class="project-eyebrow">National University · BSIT Mobile and Web Application</p>
+          <h1 id="project-title">About this project</h1>
+          <p class="hero-value">PetroVision is a school project at National University, created as part of the BSIT Mobile and Web Application program. It explores how a community-powered service can help drivers find and compare fuel prices.</p>
+          <div class="hero-actions">
+            <a class="contribute-link" href="login.html">Try PetroVision <span aria-hidden="true">→</span></a>
+            <a class="view-map-link" href="#project-story-title">Learn our story <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <header class="project-hero">
-        <p class="project-eyebrow">National University · BSIT Mobile and Web Application</p>
-        <h1>About this project</h1>
-        <p class="project-lead">PetroVision is a school project at National University, created as part of the BSIT Mobile and Web Application program. It explores how a community-powered service can help drivers find and compare fuel prices.</p>
-      </header>
+    <div class="container project-content">
+
+      <section class="project-section" aria-labelledby="key-features-title">
+        <div class="project-section-heading">
+          <p class="project-eyebrow">What it does</p>
+          <h2 id="key-features-title">Key features</h2>
+        </div>
+        <ul class="project-feature-list price-hero-stats">
+          <li class="hero-stat"><span>Crowdsourced prices</span><strong class="stat-value">Community reports</strong></li>
+          <li class="hero-stat"><span>Station map</span><strong class="stat-value">Nearby stations</strong></li>
+          <li class="hero-stat"><span>Trip cost</span><strong class="stat-value">Fuel estimates</strong></li>
+          <li class="hero-stat"><span>Rewards</span><strong class="stat-value">Community points</strong></li>
+        </ul>
+      </section>
 
       <section class="project-section" aria-labelledby="project-story-title">
         <div class="project-section-heading">
@@ -33,11 +64,8 @@
           <h2 id="project-story-title">How it started</h2>
         </div>
         <ol class="project-timeline">
-          <li><span class="timeline-step">01</span><div><h3>Idea</h3><p>We wanted to make current fuel prices easier for drivers to find.</p></div></li>
-          <li><span class="timeline-step">02</span><div><h3>Design</h3><p>We planned a simple way to browse stations and compare community reports.</p></div></li>
-          <li><span class="timeline-step">03</span><div><h3>Build</h3><p>We developed the map, station information, and fuel-price reporting experience.</p></div></li>
-          <li><span class="timeline-step">04</span><div><h3>Test</h3><p>We reviewed the experience, tested key flows, and refined the interface.</p></div></li>
-          <li><span class="timeline-step">05</span><div><h3>Today</h3><p>PetroVision remains a prototype that we continue to improve with feedback.</p></div></li>
+          <li><span class="timeline-step">01</span><div><h3>Idea</h3><p>Placeholder: Describe the problem we identified and why we chose a community-powered fuel-price app.</p></div></li>
+          <li><span class="timeline-step">02</span><div><h3>Design</h3><p>Placeholder: We built low-fidelity screens for station search, price reports, trip cost, rewards, and account flows.</p></div></li>
         </ol>
       </section>
 
@@ -48,18 +76,6 @@
           <p>PetroVision started as a school project at National University. As a team of five, we brainstormed the idea, defined the problem of constantly changing fuel prices, chose the tech stack, and agreed on the features. Each member then owned a part of the system, and we reviewed each other's work and tested the final product together.</p>
         </div>
         <div class="project-team-grid" id="project-team"></div>
-      </section>
-
-      <section class="project-section" aria-labelledby="teamwork-title">
-        <div class="project-section-heading">
-          <p class="project-eyebrow">As a team</p>
-          <h2 id="teamwork-title">Together</h2>
-        </div>
-        <ul class="project-together-list">
-          <li>Brainstormed the idea and defined the problem: fuel prices change often and are hard to compare</li>
-          <li>Chose the tech stack and agreed on the features</li>
-          <li>Reviewed each other's work and tested the final system as a group</li>
-        </ul>
       </section>
 
       <section class="project-section" aria-labelledby="built-with-title">
@@ -74,6 +90,9 @@
           <li><span class="tech-mark tech-mark-ts" aria-hidden="true">TS</span><span>TypeScript</span></li>
           <li><span class="tech-mark tech-mark-leaflet" aria-hidden="true">L</span><span>Leaflet</span></li>
           <li><span class="tech-mark tech-mark-firebase" aria-hidden="true">F</span><span>Firebase</span></li>
+          <li><span class="tech-mark" aria-hidden="true">N</span><span>Node.js/Express</span></li>
+          <li><span class="tech-mark" aria-hidden="true">V</span><span>Vercel</span></li>
+          <li><span class="tech-mark" aria-hidden="true">O</span><span>OpenStreetMap</span></li>
         </ul>
       </section>
 
@@ -87,6 +106,11 @@
           <p class="project-eyebrow">Get in touch</p>
           <h2 id="project-contact-title">Questions or feedback?</h2>
           <p>We’d love to hear what you think. Send a message through the PetroVision contact form.</p>
+          <p class="project-contact-details">
+            <a href="mailto:project@petrovision.example">project@petrovision.example</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/OWNER/REPOSITORY" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+          </p>
         </div>
         <a class="project-contact-link" href="home.html#contact">Send us a message <span aria-hidden="true">→</span></a>
       </section>
