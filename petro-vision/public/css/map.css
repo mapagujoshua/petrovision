@@ -271,10 +271,11 @@ html[data-theme="dark"] .map-page .button-primary {
 
 .search-field svg {
   position: absolute;
-  top: 11px;
+  top: 50%;
   left: 12px;
   width: 19px;
   height: 19px;
+  transform: translateY(-50%);
   fill: none;
   stroke: var(--text-muted);
   stroke-linecap: round;
