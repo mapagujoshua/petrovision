@@ -25,8 +25,8 @@
 <body class="home-page about-project-page">
   <div id="public-nav"></div>
 
-  <main class="home-main project-page">
-    <section class="project-page-hero price-hero" aria-labelledby="project-title">
+  <main class="home-main">
+    <section class="price-hero" aria-labelledby="project-title">
       <img class="hero-image" src="images/hero.webp" alt="PetroVision highway background" fetchpriority="high">
       <div class="hero-image-overlay" aria-hidden="true"></div>
       <div class="price-hero-inner container">
@@ -117,10 +117,18 @@
     </div>
   </main>
 
-  <footer class="app-footer">
-    <a class="logo logo--sm" href="home.html" aria-label="PetroVision home">Petro<span class="logo-accent">Vision</span></a>
-    <a href="home.html#contact">Questions or feedback?</a>
-    <span>Prices are community reported and subject to change.</span>
+  <footer class="home-footer container">
+    <div>
+      <a class="logo logo--sm footer-logo home-logo" href="home.html" aria-label="PetroVision home">Petro<span class="logo-accent">Vision</span></a>
+      <p>Community-powered fuel prices for drivers across the Philippines.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="about-project.html">About this project</a>
+      <a href="login.html" id="footer-account-link">Login</a>
+    </div>
+    <span class="footer-brand-note">Prices are community reported and subject to change.</span>
   </footer>
 
   <script src="js/about-project.js"></script>
