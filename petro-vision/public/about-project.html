@@ -69,7 +69,7 @@
         </ol>
       </section>
 
-      <section class="project-section" aria-labelledby="team-title">
+      <section class="project-section" aria-labelledby="team-title" id="meet-the-team">
         <div class="project-section-heading">
           <p class="project-eyebrow">What we did</p>
           <h2 id="team-title">Meet the team</h2>
@@ -117,19 +117,40 @@
     </div>
   </main>
 
-  <footer class="home-footer container">
-    <div>
+  <footer class="home-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
       <a class="logo logo--sm footer-logo home-logo" href="home.html" aria-label="PetroVision home">Petro<span class="logo-accent">Vision</span></a>
       <p>Community-powered fuel prices for drivers across the Philippines.</p>
     </div>
-    <div class="footer-links">
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+
+    <nav aria-labelledby="footer-explore">
+      <h2 class="footer-heading" id="footer-explore">Explore</h2>
+      <a href="home.html#home">Home</a>
+      <a href="home.html#station-map">Map</a>
+      <a href="home.html#about">About</a>
+    </nav>
+
+    <nav aria-labelledby="footer-project">
+      <h2 class="footer-heading" id="footer-project">Project</h2>
       <a href="about-project.html">About this project</a>
+      <a href="about-project.html#meet-the-team">The team</a>
+      <a href="home.html#contact">Contact</a>
+    </nav>
+
+    <nav aria-labelledby="footer-account">
+      <h2 class="footer-heading" id="footer-account">Account</h2>
       <a href="login.html" id="footer-account-link">Login</a>
-    </div>
-    <span class="footer-brand-note">Prices are community reported and subject to change.</span>
-  </footer>
+      <a href="login.html?tab=signup" id="footer-signup-link">Sign up</a>
+    </nav>
+  </div>
+
+  <div class="footer-copyright container">
+    <p>&copy; 2026 PetroVision. All rights reserved.</p>
+    <p>Prices are community-reported and may not match current pump prices.</p>
+    <p>Map data © OpenStreetMap contributors</p>
+  </div>
+</footer>
 
   <script src="js/about-project.js"></script>
 </body>
