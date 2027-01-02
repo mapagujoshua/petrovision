@@ -80,7 +80,10 @@
       } catch (error) {
         console.warn("Could not save the selected theme.", error);
       }
-      function escapeMarkup(value) {
+      updateThemeToggle();
+    });
+
+    function escapeMarkup(value) {
         return String(value).replace(/[&<>"']/g, character => ({
           "&": "&amp;",
           "<": "&lt;",
@@ -90,106 +93,77 @@
         })[character]);
       }
 
-      function profileMarkup(user) {
-        const username = user.displayName?.trim() || user.email?.split("@")[0] || "Account";
-        const initial = username.charAt(0).toUpperCase() || "U";
-        return `
-          <div class="pv-nav-dropdown pv-profile-dropdown public-profile-dropdown">
-            <button class="pv-profile-toggle public-profile-toggle" id="public-profile-toggle" type="button" data-public-profile-trigger aria-label="Open profile menu for ${escapeMarkup(username)}" aria-haspopup="menu" aria-expanded="false" aria-controls="public-profile-menu">
-              <span class="pv-avatar" aria-hidden="true">${escapeMarkup(initial)}</span>
-              <span class="pv-profile-name">${escapeMarkup(username)}</span>
-              <svg class="pv-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
-            </button>
-            <div class="nav-menu pv-nav-menu pv-profile-menu public-profile-menu" id="public-profile-menu" role="menu" aria-label="Profile menu" aria-hidden="true">
-              <a class="pv-menu-item" href="profile.html" role="menuitem">Profile</a>
-              <a class="pv-menu-item" href="garage.html" role="menuitem">Garage</a>
-              <a class="pv-menu-item" href="alerts.html" role="menuitem">Alerts</a>
-              <button class="pv-menu-item pv-logout-item" type="button" role="menuitem" data-public-logout>Log out</button>
-            </div>
-          </div>
-        `;
+    function profileMarkup(user) {
+      if (window.PetroVisionProfile?.render) {
+        return window.PetroVisionProfile.render(user, {
+          triggerId: "public-profile-toggle",
+          menuId: "public-profile-menu",
+          profileClass: "public-profile-dropdown",
+          buttonClass: "public-profile-toggle",
+          menuClass: "public-profile-menu",
+          accountLinks: '<a class="pv-menu-item" href="profile.html" role="menuitem">Profile</a><a class="pv-menu-item" href="garage.html" role="menuitem">Garage</a><a class="pv-menu-item" href="alerts.html" role="menuitem">Alerts</a>',
+          logoutAttr: "data-public-logout"
+        });
       }
+      return "";
+    }
 
-      function bindProfileMenu() {
-        const trigger = document.getElementById("public-profile-toggle");
-        const menu = document.getElementById("public-profile-menu");
-        if (!trigger || !menu) return;
-        const close = (restoreFocus = false) => {
-          menu.classList.remove("is-open");
-          menu.setAttribute("aria-hidden", "true");
-          trigger.setAttribute("aria-expanded", "false");
-          if (restoreFocus) trigger.focus();
-        };
-        const open = () => {
-          menu.classList.add("is-open");
-          menu.setAttribute("aria-hidden", "false");
-          trigger.setAttribute("aria-expanded", "true");
-        };
-        trigger.addEventListener("click", () => {
-          if (menu.classList.contains("is-open")) close();
-          else open();
-        });
-        trigger.addEventListener("keydown", event => {
-          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-          event.preventDefault();
-          open();
-          const items = [...menu.querySelectorAll('[role="menuitem"]')];
-          if (items.length) items[event.key === "ArrowUp" ? items.length - 1 : 0].focus();
-        });
-        menu.addEventListener("keydown", event => {
-          const items = [...menu.querySelectorAll('[role="menuitem"]')];
-          const currentIndex = items.indexOf(document.activeElement);
-          if (event.key === "Escape") {
-            event.preventDefault();
-            close(true);
-          } else if (event.key === "ArrowDown") {
-            event.preventDefault();
-            items[(currentIndex + 1) % items.length]?.focus();
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            items[(currentIndex - 1 + items.length) % items.length]?.focus();
-          }
-        });
-        document.addEventListener("pointerdown", event => {
-          if (!trigger.contains(event.target) && !menu.contains(event.target)) close();
-        });
-        menu.querySelector("[data-public-logout]").addEventListener("click", async () => {
-          if (typeof signOut === "function") {
-            try {
-              await signOut();
-            } catch (error) {
-              console.error("The API logout request failed.", error);
-              clearSession();
-            }
-          } else {
+    function bindProfileMenu() {
+      const trigger = document.getElementById("public-profile-toggle");
+      const menu = document.getElementById("public-profile-menu");
+      if (!trigger || !menu) return;
+      window.PetroVisionProfile?.bind(trigger, menu, async () => {
+        if (typeof signOut === "function") {
+          try {
+            await signOut();
+          } catch (error) {
+            console.error("The API logout request failed.", error);
             clearSession();
           }
-          renderAccount(null);
-          document.dispatchEvent(new CustomEvent("petrovision-auth-state", { detail: { user: null } }));
-        });
-      }
-
-      function renderAccount(user) {
-        const slot = document.getElementById("account-slot");
-        if (!slot) return;
-        if (!user) {
-          slot.innerHTML = '<a class="profile-link" href="login.html" id="account-link">Login</a>';
         } else {
-          slot.innerHTML = profileMarkup(user);
-          bindProfileMenu();
+          clearSession();
         }
-      }
+        renderAccount(null);
+        document.dispatchEvent(new CustomEvent("petrovision-auth-state", { detail: { user: null } }));
+      });
+    }
 
-      async function checkAuthState() {
-        const user = typeof validateSession === "function" ? await validateSession() : null;
-        renderAccount(user);
-        document.dispatchEvent(new CustomEvent("petrovision-auth-state", { detail: { user } }));
+    function renderAccount(user) {
+      const slot = document.getElementById("account-slot");
+      if (!slot) return;
+      if (!user) {
+        slot.innerHTML = '<a class="profile-link" href="login.html" id="account-link">Login</a>';
+      } else {
+        slot.innerHTML = profileMarkup(user);
+        bindProfileMenu();
       }
+    }
 
-      window.addEventListener("pageshow", checkAuthState);
-      checkAuthState();
-      updateThemeToggle();
-    });
+    async function checkAuthState() {
+      let timeoutId;
+      const timeout = new Promise(resolve => {
+        timeoutId = window.setTimeout(() => resolve({ timedOut: true }), 5000);
+      });
+      let user = null;
+      try {
+        const result = await Promise.race([
+          typeof validateSession === "function" ? validateSession() : Promise.resolve(null),
+          timeout
+        ]);
+        if (!result?.timedOut) user = result;
+      } catch (error) {
+        console.error("Could not validate the PetroVision session.", error);
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+      if (!user && typeof clearSession === "function") clearSession();
+      renderAccount(user);
+      document.dispatchEvent(new CustomEvent("petrovision-auth-state", { detail: { user } }));
+    }
+
+    window.addEventListener("pageshow", checkAuthState);
+    checkAuthState();
+    updateThemeToggle();
 
     toggle.addEventListener("click", () => {
       const isOpen = navbar.classList.toggle("is-menu-open");

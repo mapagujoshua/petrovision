@@ -208,15 +208,12 @@
               <span class="pv-alert-dot" data-alert-dot hidden aria-hidden="true"></span>
             </a>
             <div class="pv-nav-dropdown pv-profile-dropdown">
-              <button class="pv-profile-toggle" id="pv-profile-toggle" type="button" data-menu-trigger="pv-profile-menu" aria-label="Open profile menu for ${escapeMarkup(username)}" aria-haspopup="menu" aria-expanded="false" aria-controls="pv-profile-menu">
-                <span class="pv-avatar" aria-hidden="true">${initial}</span>
-                <span class="pv-profile-name">${escapeMarkup(username)}</span>
-                <svg class="pv-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
-              </button>
-              <div class="nav-menu pv-nav-menu pv-profile-menu" id="pv-profile-menu" role="menu" aria-label="Profile menu" aria-hidden="true">
-                ${accountLinks}
-                <button class="pv-menu-item pv-logout-item" type="button" role="menuitem" data-logout>Log out</button>
-              </div>
+              ${window.PetroVisionProfile?.render(session.user, {
+                triggerId: "pv-profile-toggle",
+                menuId: "pv-profile-menu",
+                accountLinks,
+                logoutAttr: "data-logout"
+              }) || ""}
             </div>
           </div>
           <button class="pv-mobile-toggle" id="pv-mobile-toggle" type="button" aria-label="Open navigation menu" aria-controls="pv-mobile-drawer" aria-expanded="false">
