@@ -16,6 +16,7 @@ const sidebar = document.getElementById("map-sidebar");
 const reportFlow = document.getElementById("report-flow");
 const reportForm = document.getElementById("report-form");
 const reportHint = document.getElementById("report-hint");
+const coordinateForm = document.getElementById("coordinate-form");
 const reportStatus = document.getElementById("report-status");
 const reportButton = document.getElementById("report-btn");
 const filterButtons = [...document.querySelectorAll(".filter-pill")];
@@ -394,7 +395,7 @@ function makePriceMarker(station, record, comparison, tiers) {
     iconAnchor: [52, 48],
     popupAnchor: [0, -48]
   });
-  return L.marker([station.lat, station.lng], { icon, title: `${station.name}, ${formatPrice(record.price)}` })
+  return L.marker([station.lat, station.lng], { icon, title: `${station.name}, ${formatPrice(record.price)}`, keyboard: true })
     .bindPopup(createStationPopup(station), { maxWidth: 320 });
 }
 
@@ -582,6 +583,7 @@ function setReportCoordinates(lat, lng, station) {
   document.getElementById("st-id").value = station?.id || "";
   if (station?.name) document.getElementById("st-name").value = station.name;
   reportHint.textContent = `Pin placed near ${document.getElementById("st-city").value}. Add the fuel details below.`;
+  coordinateForm.hidden = true;
   reportForm.hidden = false;
   reportForm.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "nearest" });
 }
@@ -592,6 +594,8 @@ function openReportFlow() {
     return;
   }
   reportFlow.hidden = false;
+  coordinateForm.hidden = false;
+  coordinateForm.reset();
   reportForm.hidden = true;
   reportStatus.textContent = "";
   reportHint.textContent = "Choose a spot on the map for the station.";
@@ -618,6 +622,7 @@ function closeReportFlow() {
   awaitingMapClick = false;
   mapElement.classList.remove("is-reporting");
   reportFlow.hidden = true;
+  coordinateForm.hidden = true;
   reportForm.hidden = true;
   reportForm.reset();
   reportStatus.textContent = "";
@@ -625,6 +630,20 @@ function closeReportFlow() {
     map.removeLayer(pendingMarker);
     pendingMarker = null;
   }
+
+  coordinateForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const lat = Number(document.getElementById("report-latitude").value);
+    const lng = Number(document.getElementById("report-longitude").value);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 4.5 || lat > 21.5 || lng < 116 || lng > 127) {
+      reportStatus.textContent = "Enter valid Philippine coordinates.";
+      return;
+    }
+    awaitingMapClick = false;
+    mapElement.classList.remove("is-reporting");
+    setReportCoordinates(lat, lng);
+    map.setView([lat, lng], 15, { animate: !REDUCED_MOTION });
+  });
 }
 
 async function loadStations() {

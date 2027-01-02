@@ -1,0 +1,267 @@
+.map-page {
+  background: var(--bg);
+}
+
+.map-shell {
+  height: calc(100svh - 72px);
+  background:
+    radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 38%),
+    var(--bg);
+}
+
+.map-main {
+  grid-template-columns: 380px minmax(0, 1fr);
+}
+
+.map-sidebar {
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 8px 0 24px rgb(15 34 54 / 5%);
+}
+
+.sidebar-scroll {
+  gap: 18px;
+  padding: 24px;
+}
+
+.panel-heading {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-heading h1 {
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.panel-heading p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.report-button,
+.button-primary {
+  min-height: 46px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.report-flow {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.coordinate-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.coordinate-form p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.coordinate-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.coordinate-fields .form-field {
+  margin: 0;
+}
+
+.filter-group,
+.filter-pills {
+  gap: 8px;
+}
+
+.filter-pill {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.filter-pill.is-active,
+.filter-pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  color: var(--text);
+}
+
+.search-field,
+.sort-field {
+  border-radius: 12px;
+}
+
+.station-list {
+  gap: 10px;
+}
+
+.station-card {
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgb(15 34 54 / 5%);
+}
+
+.station-card:hover,
+.station-card.is-highlighted {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+}
+
+.station-card-main {
+  border-radius: 14px;
+}
+
+.station-card-price-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.station-trust-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.map-view {
+  background: var(--surface-2);
+}
+
+.map-frame {
+  inset: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgb(15 34 54 / 8%);
+}
+
+.map-overlay {
+  z-index: 700;
+}
+
+.map-top-controls {
+  top: 28px;
+  left: 28px;
+}
+
+.map-bottom-info {
+  right: 28px;
+  bottom: 28px;
+  left: 28px;
+}
+
+.map-control-button,
+.map-legend,
+.location-status {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 8px 22px rgb(15 34 54 / 8%);
+  backdrop-filter: blur(12px);
+}
+
+.map-control-button {
+  min-height: 44px;
+  padding-inline: 14px;
+}
+
+.map-legend {
+  padding: 10px 12px;
+}
+
+.map-footer {
+  display: none;
+}
+
+.leaflet-control-zoom a,
+.leaflet-control-attribution {
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .map-main {
+    display: block;
+  }
+
+  .map-sidebar {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 18px 42px rgb(15 34 54 / 16%);
+  }
+
+  .map-sidebar.sheet-half {
+    height: min(58%, 560px);
+  }
+
+  .map-sidebar.sheet-peek {
+    height: 170px;
+  }
+
+  .sheet-toggle {
+    min-height: 46px;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .sidebar-scroll {
+    padding: 0 16px 18px;
+  }
+
+  .map-frame {
+    inset: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .map-top-controls {
+    top: 82px;
+    left: 16px;
+  }
+
+  .map-bottom-info {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+    left: 16px;
+  }
+
+  .map-legend {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .map-sidebar {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+  }
+
+  .coordinate-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .map-top-controls {
+    top: 76px;
+    left: 12px;
+  }
+
+  .map-bottom-info {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+  }
+
+  .map-legend {
+    font-size: 12px;
+  }
+}
