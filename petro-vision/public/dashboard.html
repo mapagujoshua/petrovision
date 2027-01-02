@@ -21,13 +21,15 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/app-nav.css">
+<link rel="stylesheet" href="css/dashboard-redesign.css">
+<link rel="stylesheet" href="css/signed-footer.css">
 <script src="components/app-nav.js"></script>
 </head>
 <body>
 
   <div id="app-nav"></div>
 
-  <main class="container">
+  <main class="container dashboard-main">
 
     <div class="page-head">
       <h1 id="welcome-heading">Welcome back.</h1>
@@ -36,11 +38,23 @@
     <div id="banner"></div>
 
     <!-- Quick stats, filled in by dashboard.js -->
-    <div class="grid-3" style="margin-bottom:30px;">
+    <div class="grid-3 dashboard-stats">
       <div class="stat-tile">
         <div class="label">Your points</div>
         <div class="value accent" id="stat-points">–</div>
       </div>
+
+      <section class="badge-progress-card" id="badge-progress-card" hidden aria-labelledby="next-badge-name">
+        <div class="badge-progress-heading">
+          <div>
+            <span>Next badge</span>
+            <strong id="next-badge-name"></strong>
+          </div>
+          <span id="badge-progress-value">0%</span>
+        </div>
+        <progress id="badge-progress" max="100" value="0" aria-label="Progress to next badge"></progress>
+        <p id="badge-progress-label"></p>
+      </section>
       <div class="stat-tile">
         <div class="label">Your badge</div>
         <div class="value" id="stat-badge">–</div>
@@ -58,13 +72,11 @@
 
   </main>
 
-  <footer class="app-footer">
-    <a class="logo logo--sm" href="map.html" aria-label="PetroVision home">Petro<span class="logo-accent">Vision</span></a>
-    <span>PetroVision — a prototype crowdsourced fuel price, station locator, and trip cost estimation system.</span>
-  </footer>
+  <div id="app-footer"></div>
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="components/app-footer.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

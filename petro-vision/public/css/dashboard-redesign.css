@@ -1,0 +1,221 @@
+.dashboard-main.container {
+  width: min(1200px, calc(100% - 48px));
+  flex: 1 0 auto;
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+.dashboard-main .page-head {
+  margin-bottom: 30px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-main .page-head h1 {
+  margin-bottom: 8px;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+}
+
+.dashboard-main .page-head p {
+  max-width: 720px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.dashboard-stats {
+  margin-bottom: 18px;
+}
+
+.dashboard-main .stat-tile {
+  min-height: 112px;
+  padding: 20px;
+  border-color: var(--border);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 58%),
+    var(--surface);
+  box-shadow: 0 10px 28px rgb(15 34 54 / 6%);
+}
+
+.dashboard-main .stat-tile .label {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.dashboard-main .stat-tile .value {
+  color: var(--text);
+  font-size: 26px;
+}
+
+.dashboard-main .stat-tile .value.accent {
+  color: var(--accent);
+}
+
+.badge-progress-card {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 34px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgb(15 34 54 / 6%);
+}
+
+.badge-progress-card[hidden] {
+  display: none;
+}
+
+.badge-progress-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.badge-progress-heading div {
+  display: grid;
+  gap: 2px;
+}
+
+.badge-progress-heading span,
+.badge-progress-card p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.badge-progress-heading strong {
+  font-size: 16px;
+}
+
+.badge-progress-card progress {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.badge-progress-card progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.badge-progress-card progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.badge-progress-card progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.badge-progress-card p {
+  margin: 0;
+}
+
+.dashboard-main h2 {
+  margin-bottom: 14px;
+  font-size: 20px;
+}
+
+.dashboard-main #feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard-main .feature-card {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 28px rgb(15 34 54 / 6%);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.dashboard-main .feature-card h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.dashboard-main .feature-card p {
+  flex: 1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.dashboard-main .feature-card-action {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dashboard-main .feature-card:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  box-shadow: 0 14px 34px rgb(15 34 54 / 10%);
+  transform: translateY(-2px);
+}
+
+.dashboard-main .feature-card:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .dashboard-main #feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-main.container {
+    width: calc(100% - 32px);
+    padding-inline: 0;
+  }
+
+  .dashboard-main {
+    padding-top: 42px;
+    padding-bottom: 64px;
+  }
+
+  .dashboard-main .page-head {
+    margin-bottom: 22px;
+  }
+
+  .dashboard-main .page-head h1 {
+    font-size: 30px;
+  }
+
+  .dashboard-main .grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-main #feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-main .stat-tile {
+    min-height: 96px;
+    padding: 16px;
+  }
+
+  .dashboard-main .feature-card {
+    min-height: 168px;
+    padding: 18px;
+  }
+}
