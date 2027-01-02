@@ -13,6 +13,13 @@ const fuelLabels = {
 const PHILIPPINES_CENTER = [12.8797, 121.7740];
 
 let priceReports = [];
+let statsState = "loading";
+let statsData = null;
+let statsError = "";
+let statsHasLoaded = false;
+let statsLastGood = null;
+let statsRequestId = 0;
+let statsRequestInFlight = false;
 let homeMap;
 let markerLayer;
 let userLocation = null;
@@ -350,6 +357,17 @@ function formatRelativeTime(timestamp) {
   return `Reported ${new Date(timestamp).toLocaleDateString()}`;
 }
 
+function formatFullDate(timestamp) {
+  if (!Number.isFinite(timestamp)) return "";
+  return new Date(timestamp).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
 function getLatestTimestamp() {
   return priceReports.reduce((latest, report) => {
     const timestamp = reportTimestamp(report);
@@ -364,45 +382,83 @@ function updateStat(id, value) {
   element.classList.toggle("is-empty", isEmpty);
 }
 
-function renderStats() {
-  const diesel = priceReports
+function buildStatsData(reports) {
+  const diesel = reports
     .filter(report => report.fuelType === "Diesel")
     .reduce((lowest, report) => !lowest || Number(report.price) < Number(lowest.price) ? report : lowest, null);
-  const gasoline = priceReports
+  const gasoline = reports
     .filter(report => report.fuelType === "Gasoline (RON 95)" || report.fuelType === "Gasoline (RON 97)")
     .reduce((lowest, report) => !lowest || Number(report.price) < Number(lowest.price) ? report : lowest, null);
-  const stations = new Set(priceReports.map(report => report.stationId));
-  const latest = getLatestTimestamp();
-
-  updateStat("stat-diesel", diesel ? `${formatPrice(diesel.price)}/L` : "");
-  updateStat("stat-gasoline", gasoline ? `${formatPrice(gasoline.price)}/L` : "");
-  updateStat("stat-stations", stations.size ? String(stations.size) : "");
-  updateStat("stat-updated", latest ? formatRelativeTime(latest) : "");
+  const stations = new Set(reports.map(report => report.stationId));
+  const latest = reports.reduce((latestTimestamp, report) => {
+    const timestamp = reportTimestamp(report);
+    return timestamp && (!latestTimestamp || timestamp > latestTimestamp) ? timestamp : latestTimestamp;
+  }, null);
+  return {
+    diesel,
+    gasoline,
+    stationCount: stations.size,
+    latest,
+    dieselDate: diesel ? reportTimestamp(diesel) : null,
+    gasolineDate: gasoline ? reportTimestamp(gasoline) : null
+  };
 }
 
-function setStatsLoading() {
-  ["stat-diesel", "stat-gasoline", "stat-stations", "stat-updated"].forEach(id => {
-    const element = document.getElementById(id);
-    element.textContent = "Loading…";
-    element.classList.remove("is-empty");
-  });
+function renderStatsPanel() {
   const status = document.getElementById("stats-load-status");
-  status.hidden = false;
-  document.getElementById("stats-load-message").textContent = "Loading price statistics…";
-  document.getElementById("retry-stats").hidden = true;
+  const message = document.getElementById("stats-load-message");
+  const retry = document.getElementById("retry-stats");
+  const data = statsState === "error" && statsLastGood ? statsLastGood : statsData;
+  const loading = statsState === "loading" || statsState === "refreshing";
+  const errorWithoutData = statsState === "error" && !statsHasLoaded;
+
+  updateStat("stat-diesel", loading ? "Loading…" : data?.diesel ? `${formatPrice(data.diesel.price)}/L` : errorWithoutData ? "Unavailable" : "No data");
+  updateStat("stat-gasoline", loading ? "Loading…" : data?.gasoline ? `${formatPrice(data.gasoline.price)}/L` : errorWithoutData ? "Unavailable" : "No data");
+  updateStat("stat-stations", loading ? "Loading…" : data ? String(data.stationCount) : errorWithoutData ? "Unavailable" : "No data");
+  updateStat("stat-updated", loading ? "Loading…" : data?.latest ? formatFullDate(data.latest) : errorWithoutData ? "Unavailable" : "No data");
+
+  const dieselDate = document.getElementById("stat-diesel-date");
+  const gasolineDate = document.getElementById("stat-gasoline-date");
+  dieselDate.textContent = loading ? "Loading…" : data?.dieselDate ? formatFullDate(data.dieselDate) : errorWithoutData ? "Unavailable" : "No data";
+  gasolineDate.textContent = loading ? "Loading…" : data?.gasolineDate ? formatFullDate(data.gasolineDate) : errorWithoutData ? "Unavailable" : "No data";
+  dieselDate.title = data?.dieselDate ? new Date(data.dieselDate).toLocaleString() : "";
+  gasolineDate.title = data?.gasolineDate ? new Date(data.gasolineDate).toLocaleString() : "";
+  document.getElementById("stat-updated").title = data?.latest ? new Date(data.latest).toLocaleString() : "";
+
+  status.hidden = statsState === "success";
+  retry.hidden = statsState !== "error" && statsState !== "refreshing";
+  retry.disabled = statsState === "refreshing";
+  if (statsState === "loading") message.textContent = "Loading price statistics…";
+  else if (statsState === "refreshing") message.textContent = "Refreshing price statistics…";
+  else if (statsState === "empty") message.textContent = "No approved prices yet.";
+  else if (statsState === "error" && statsHasLoaded) message.textContent = "Could not refresh. Showing previous results; they may be outdated.";
+  else if (statsState === "error") message.textContent = statsError || "Price statistics could not be loaded.";
+  else message.textContent = "";
 }
 
-function setStatsError() {
-  ["stat-diesel", "stat-gasoline", "stat-stations", "stat-updated"].forEach(id => {
-    const element = document.getElementById(id);
-    element.textContent = "Unavailable";
-    element.classList.add("is-empty");
-  });
-  const status = document.getElementById("stats-load-status");
-  status.hidden = false;
-  document.getElementById("stats-load-message").textContent = "Price statistics could not be loaded.";
-  document.getElementById("retry-stats").hidden = false;
+function isValidPublicStationsResponse(stations) {
+  return Array.isArray(stations) && stations.every(station =>
+    station && typeof station === "object"
+    && (typeof station.id === "string" || typeof station.id === "number")
+    && typeof station.name === "string"
+    && Array.isArray(station.priceReports)
+    && station.priceReports.every(report =>
+      report && typeof report === "object"
+      && typeof report.fuelType === "string"
+      && Number.isFinite(Number(report.price))
+      && typeof report.reportedAt === "string"
+    )
+  );
 }
+
+function withTimeout(promise, ms) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = window.setTimeout(() => reject(new Error("The price request timed out.")), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timeoutId));
+}
+
 
 function getDistanceKm(report) {
   if (!userLocation || report.lat === null || report.lng === null) return null;
@@ -572,8 +628,8 @@ function showMapState(type, title = "", message = "") {
   retry.hidden = type !== "error";
 }
 
-function showLoadError() {
-  document.getElementById("price-table-body").innerHTML = `
+function showLoadError(keepOldData = false) {
+  if (!keepOldData) document.getElementById("price-table-body").innerHTML = `
     <tr class="table-message-row">
       <td colspan="5">
         <div class="table-message error-message">
@@ -585,33 +641,55 @@ function showLoadError() {
       </td>
     </tr>
   `;
-  document.getElementById("price-load-status").textContent = "Unable to load fuel prices";
-  document.getElementById("retry-prices").addEventListener("click", loadPrices);
-  setStatsError();
-  showMapState("error", "Map unavailable", "Price data could not be loaded.");
+  document.getElementById("price-load-status").textContent = keepOldData
+    ? "Previous fuel prices shown"
+    : "Unable to load fuel prices";
+  if (!keepOldData) {
+    document.getElementById("retry-prices").addEventListener("click", loadPrices);
+    showMapState("error", "Map unavailable", "Price data could not be loaded.");
+  } else {
+    showMapState("hide");
+  }
 }
 
 async function loadPrices() {
+  if (statsRequestInFlight) return;
+  statsRequestInFlight = true;
+  const requestId = ++statsRequestId;
   const refreshButton = document.getElementById("refresh-prices");
   refreshButton.disabled = true;
-  setStatsLoading();
+  statsError = "";
+  statsState = statsHasLoaded ? "refreshing" : "loading";
+  renderStatsPanel();
   showMapState("loading", "Loading station map…", "Fetching approved price reports.");
-  renderLoadingRows();
+  if (!statsHasLoaded) renderLoadingRows();
 
   try {
-    const stations = await getPublicStations();
+    const stations = await withTimeout(getPublicStations(), 10000);
+    if (requestId !== statsRequestId) return;
+    if (!isValidPublicStationsResponse(stations)) throw new Error("The price service returned invalid data.");
     priceReports = validPriceReports(stations);
+    statsData = buildStatsData(priceReports);
+    statsHasLoaded = true;
+    statsLastGood = priceReports.length ? statsData : null;
+    statsState = priceReports.length ? "success" : "empty";
+    renderStatsPanel();
     if (!homeMap) initMap();
-    renderStats();
-    document.getElementById("stats-load-status").hidden = true;
     renderTable();
     renderMapMarkers();
   } catch (error) {
+    if (requestId !== statsRequestId) return;
     console.error("Could not load public fuel prices.", error);
-    if (!priceReports.length) renderStats();
-    showLoadError();
+    statsError = error?.message || "Price statistics could not be loaded.";
+    statsState = "error";
+    renderStatsPanel();
+    showLoadError(statsHasLoaded);
   } finally {
-    refreshButton.disabled = false;
+    if (requestId === statsRequestId) {
+      statsRequestInFlight = false;
+      refreshButton.disabled = false;
+      renderStatsPanel();
+    }
   }
 }
 

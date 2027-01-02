@@ -42,6 +42,10 @@
             <a class="view-map-link" href="#station-map">View map <span aria-hidden="true">→</span></a>
             <a class="contribute-link" href="login.html" id="contribute-link">Contribute prices <span aria-hidden="true">+</span></a>
           </div>
+          <div class="stats-load-status container" id="stats-load-status" role="status" aria-live="polite" hidden>
+            <span id="stats-load-message"></span>
+            <button type="button" class="retry-button" id="retry-stats" hidden>Retry</button>
+          </div>
         </div>
         <a class="scroll-cue" href="#compare" aria-label="Scroll down to compare fuel prices">
           <span>Scroll to compare</span>
@@ -53,14 +57,12 @@
           <div class="hero-stat">
             <span>Cheapest diesel</span>
             <strong class="stat-value" id="stat-diesel" aria-live="polite"></strong>
-          </div>
-          <div class="stats-load-status container" id="stats-load-status" role="status" aria-live="polite" hidden>
-            <span id="stats-load-message"></span>
-            <button type="button" class="retry-button" id="retry-stats" hidden>Retry</button>
+            <small class="stat-date" id="stat-diesel-date"></small>
           </div>
           <div class="hero-stat">
             <span>Cheapest gasoline</span>
             <strong class="stat-value" id="stat-gasoline" aria-live="polite"></strong>
+            <small class="stat-date" id="stat-gasoline-date"></small>
           </div>
           <div class="hero-stat">
             <span>Stations reporting</span>
@@ -68,7 +70,7 @@
           </div>
           <div class="hero-stat">
             <span>Latest report</span>
-            <strong class="stat-value" id="stat-updated" aria-live="polite"></strong>
+            <strong class="stat-value stat-value--date" id="stat-updated" aria-live="polite"></strong>
           </div>
         </div>
       </div>

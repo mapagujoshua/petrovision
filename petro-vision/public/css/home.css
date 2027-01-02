@@ -602,6 +602,7 @@ button {
   letter-spacing: .08em;
   line-height: 1.4;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .hero-stat .stat-value {
@@ -621,6 +622,20 @@ button {
   color: var(--on-navy-muted);
   font-size: 15px;
   font-weight: 500;
+}
+
+.hero-stat .stat-value--date {
+  overflow: visible;
+  font-size: 18px;
+  line-height: 1.25;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.hero-stat .stat-date {
+  color: var(--on-navy-muted);
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .hero-stat .stat-value:empty::before {
@@ -2061,6 +2076,10 @@ button {
   .hero-stat > span {
     font-size: 11px;
     letter-spacing: .05em;
+  }
+
+  .hero-stat .stat-value--date {
+    font-size: 14px;
   }
 
   .hero-stat .stat-value {
