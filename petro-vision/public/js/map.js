@@ -705,6 +705,10 @@ map.on("click", event => {
   setReportCoordinates(event.latlng.lat, event.latlng.lng);
 });
 
+if (window.location.hash === "#report") {
+  window.setTimeout(() => openReportFlow(), 0);
+}
+
 reportButton.addEventListener("click", () => {
   if (reportFlow.hidden) openReportFlow();
   else closeReportFlow();

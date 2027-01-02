@@ -49,7 +49,7 @@
                   <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.5A8.5 8.5 0 0 1 8.5 3.8 8.5 8.5 0 1 0 20.2 15.5Z"/></svg>
                 </button>
               </li>
-              <li><a class="profile-link" href="login.html" id="account-link">Login</a></li>
+              <li class="account-slot" id="account-slot" aria-live="polite"><span class="account-loading" aria-hidden="true"></span></li>
             </ul>
           </nav>
         </div>
@@ -80,6 +80,114 @@
       } catch (error) {
         console.warn("Could not save the selected theme.", error);
       }
+      function escapeMarkup(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
+
+      function profileMarkup(user) {
+        const username = user.displayName?.trim() || user.email?.split("@")[0] || "Account";
+        const initial = username.charAt(0).toUpperCase() || "U";
+        return `
+          <div class="pv-nav-dropdown pv-profile-dropdown public-profile-dropdown">
+            <button class="pv-profile-toggle public-profile-toggle" id="public-profile-toggle" type="button" data-public-profile-trigger aria-label="Open profile menu for ${escapeMarkup(username)}" aria-haspopup="menu" aria-expanded="false" aria-controls="public-profile-menu">
+              <span class="pv-avatar" aria-hidden="true">${escapeMarkup(initial)}</span>
+              <span class="pv-profile-name">${escapeMarkup(username)}</span>
+              <svg class="pv-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <div class="nav-menu pv-nav-menu pv-profile-menu public-profile-menu" id="public-profile-menu" role="menu" aria-label="Profile menu" aria-hidden="true">
+              <a class="pv-menu-item" href="profile.html" role="menuitem">Profile</a>
+              <a class="pv-menu-item" href="garage.html" role="menuitem">Garage</a>
+              <a class="pv-menu-item" href="alerts.html" role="menuitem">Alerts</a>
+              <button class="pv-menu-item pv-logout-item" type="button" role="menuitem" data-public-logout>Log out</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindProfileMenu() {
+        const trigger = document.getElementById("public-profile-toggle");
+        const menu = document.getElementById("public-profile-menu");
+        if (!trigger || !menu) return;
+        const close = (restoreFocus = false) => {
+          menu.classList.remove("is-open");
+          menu.setAttribute("aria-hidden", "true");
+          trigger.setAttribute("aria-expanded", "false");
+          if (restoreFocus) trigger.focus();
+        };
+        const open = () => {
+          menu.classList.add("is-open");
+          menu.setAttribute("aria-hidden", "false");
+          trigger.setAttribute("aria-expanded", "true");
+        };
+        trigger.addEventListener("click", () => {
+          if (menu.classList.contains("is-open")) close();
+          else open();
+        });
+        trigger.addEventListener("keydown", event => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          open();
+          const items = [...menu.querySelectorAll('[role="menuitem"]')];
+          if (items.length) items[event.key === "ArrowUp" ? items.length - 1 : 0].focus();
+        });
+        menu.addEventListener("keydown", event => {
+          const items = [...menu.querySelectorAll('[role="menuitem"]')];
+          const currentIndex = items.indexOf(document.activeElement);
+          if (event.key === "Escape") {
+            event.preventDefault();
+            close(true);
+          } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            items[(currentIndex + 1) % items.length]?.focus();
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            items[(currentIndex - 1 + items.length) % items.length]?.focus();
+          }
+        });
+        document.addEventListener("pointerdown", event => {
+          if (!trigger.contains(event.target) && !menu.contains(event.target)) close();
+        });
+        menu.querySelector("[data-public-logout]").addEventListener("click", async () => {
+          if (typeof signOut === "function") {
+            try {
+              await signOut();
+            } catch (error) {
+              console.error("The API logout request failed.", error);
+              clearSession();
+            }
+          } else {
+            clearSession();
+          }
+          renderAccount(null);
+          document.dispatchEvent(new CustomEvent("petrovision-auth-state", { detail: { user: null } }));
+        });
+      }
+
+      function renderAccount(user) {
+        const slot = document.getElementById("account-slot");
+        if (!slot) return;
+        if (!user) {
+          slot.innerHTML = '<a class="profile-link" href="login.html" id="account-link">Login</a>';
+        } else {
+          slot.innerHTML = profileMarkup(user);
+          bindProfileMenu();
+        }
+      }
+
+      async function checkAuthState() {
+        const user = typeof validateSession === "function" ? await validateSession() : null;
+        renderAccount(user);
+        document.dispatchEvent(new CustomEvent("petrovision-auth-state", { detail: { user } }));
+      }
+
+      window.addEventListener("pageshow", checkAuthState);
+      checkAuthState();
       updateThemeToggle();
     });
 

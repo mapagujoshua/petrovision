@@ -142,6 +142,31 @@ async function refreshSession(session) {
   }
   return sessionRefreshPromise;
 }
+
+async function validateSession() {
+  let session = getSession();
+  if (!session?.user) return null;
+  if (!session.accessToken) session = await refreshSession(session);
+  if (!session?.accessToken) {
+    clearSession();
+    return null;
+  }
+  try {
+    return await apiRequest("/users/me", {}, false);
+  } catch (error) {
+    const refreshedSession = await refreshSession(session);
+    if (!refreshedSession?.accessToken) {
+      clearSession();
+      return null;
+    }
+    try {
+      return await apiRequest("/users/me", {}, false);
+    } catch (refreshError) {
+      clearSession();
+      return null;
+    }
+  }
+}
 function requireAuth() {
   const session = getSession();
   if (!session?.user) {

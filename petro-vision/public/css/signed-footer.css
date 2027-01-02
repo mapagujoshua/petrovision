@@ -1,3 +1,7 @@
+#app-footer {
+  margin-top: auto;
+}
+
 .home-footer {
   width: 100%;
   border-top: 1px solid var(--border);
@@ -54,7 +58,18 @@
 
 .footer-grid nav a:hover {
   color: var(--text-muted);
-  text-decoration: underline;
+  text-decoration: none;
+}
+
+.footer-grid nav a:link,
+.footer-grid nav a:visited,
+.footer-grid nav a:hover,
+.footer-grid nav a:active {
+  text-decoration: none;
+}
+
+.footer-grid nav a:visited {
+  color: var(--text);
 }
 
 .home-footer a:focus-visible {

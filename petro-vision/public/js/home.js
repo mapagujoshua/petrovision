@@ -120,24 +120,29 @@ function initPageControls() {
   });
 }
 
-function updateNavigation() {
-  const loggedIn = Boolean(getSession()?.user);
+function updateNavigation(user) {
+  const loggedIn = Boolean(user);
   const accountLink = document.getElementById("account-link");
   const footerAccountLink = document.getElementById("footer-account-link");
   const contributeLink = document.getElementById("contribute-link");
   const reportIssueLink = document.getElementById("report-issue-link");
 
-  [accountLink, footerAccountLink].forEach(link => {
-    if (!link) return;
-    link.href = "login.html";
-    link.textContent = "Login";
-  });
-
   if (contributeLink && loggedIn) {
-    contributeLink.href = "map.html";
+    contributeLink.href = "map.html#report";
     contributeLink.innerHTML = 'Contribute prices <span aria-hidden="true">+</span>';
+  } else if (contributeLink) {
+    contributeLink.href = "login.html";
   }
-  if (reportIssueLink) reportIssueLink.href = loggedIn ? "map.html" : "login.html";
+  if (footerAccountLink) {
+    footerAccountLink.href = loggedIn ? "profile.html" : "login.html";
+    footerAccountLink.textContent = loggedIn ? "Profile" : "Login";
+  }
+  const footerSignupLink = document.getElementById("footer-signup-link");
+  if (footerSignupLink) {
+    footerSignupLink.href = loggedIn ? "garage.html" : "login.html?tab=signup";
+    footerSignupLink.textContent = loggedIn ? "Garage" : "Sign up";
+  }
+  if (reportIssueLink) reportIssueLink.href = loggedIn ? "map.html#report" : "login.html";
 }
 
 function initContactDetails() {
@@ -639,6 +644,7 @@ function locateUser() {
 document.addEventListener("DOMContentLoaded", () => {
   initPageControls();
   updateNavigation();
+  document.addEventListener("petrovision-auth-state", event => updateNavigation(event.detail.user));
   initSectionNavigation();
   initContactDetails();
   initContactForm();
