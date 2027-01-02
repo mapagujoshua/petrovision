@@ -25,6 +25,7 @@ const authStatus = document.getElementById("auth-status");
 const authHeading = document.getElementById("auth-heading");
 const authSubheading = document.getElementById("auth-subheading");
 const authTabs = document.getElementById("auth-tabs");
+const forgotPassword = document.getElementById("forgot-password");
 
 const fieldRules = {
   "login-email": { error: "login-email-error", message: "Enter a valid email address." },
@@ -158,6 +159,12 @@ function showTab(which) {
 
 tabLogin.addEventListener("click", () => showTab("login"));
 tabSignup.addEventListener("click", () => showTab("signup"));
+forgotPassword.addEventListener("click", () => {
+  banner.textContent = "Password reset is not available yet. The backend needs a reset request endpoint, a secure one-time reset token, email delivery, and a reset-password endpoint.";
+  banner.hidden = false;
+  banner.tabIndex = -1;
+  banner.focus();
+});
 signupForm.addEventListener("keydown", event => {
   const passwordInput = document.getElementById("signup-password");
   if (event.key !== "Enter" || event.isComposing || validatePassword(passwordInput.value).valid) return;

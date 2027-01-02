@@ -68,14 +68,14 @@ function getUpdatedLabel(value) {
   if (!value) return "";
   const timestamp = new Date(value).getTime();
   if (!Number.isFinite(timestamp)) return "";
-  if (timestamp > Date.now()) return "Update date needs review";
+  if (timestamp > Date.now()) return "Report date needs review";
   const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
-  if (minutes < 1) return "Updated just now";
-  if (minutes < 60) return `Updated ${minutes} min ago`;
+  if (minutes < 1) return "Reported just now";
+  if (minutes < 60) return `Reported ${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Updated ${hours} hr ago`;
+  if (hours < 24) return `Reported ${hours} hr ago`;
   const days = Math.floor(hours / 24);
-  return `Updated ${days} day${days === 1 ? "" : "s"} ago`;
+  return `Reported ${days} day${days === 1 ? "" : "s"} ago`;
 }
 
 function getStationRecords(records) {
@@ -227,7 +227,7 @@ function renderStationCard(record, comparison) {
               <span class="station-price">${formatPrice(record.price)}</span>
             </span>
           </span>
-          <span class="station-updated freshness-${freshness.level}">${escapeHtml(updatedLabel || "Update date unavailable")}${escapeHtml(getDistanceLabel(record))} ${outdatedTag}</span>
+          <span class="station-updated freshness-${freshness.level}" ${record.date ? `title="${escapeHtml(new Date(record.date).toLocaleString())}"` : ""}>${escapeHtml(updatedLabel || "Report date unavailable")}${escapeHtml(getDistanceLabel(record))} ${outdatedTag}</span>
         </button>
         <div class="station-trust-row">
           <span class="station-confirm-count">Confirmed by ${confirmationCount} ${confirmationCount === 1 ? "user" : "users"}</span>
@@ -359,7 +359,7 @@ function createStationPopup(station) {
           <span>${escapeHtml(fuelLabel(record.fuelType))}</span>
           <strong>${formatPrice(record.price)}/L</strong>
           ${freshness.level === "stale" ? '<span class="possibly-outdated-tag">Possibly outdated</span>' : ""}
-          <small>Confirmed by ${Number(record.confirmationCount) || 0}</small>
+          <small ${record.date ? `title="${escapeHtml(new Date(record.date).toLocaleString())}"` : ""}>Reported ${escapeHtml(getUpdatedLabel(record.date) || "date unavailable")} · Confirmed by ${Number(record.confirmationCount) || 0}</small>
         </div>
       `;
     }).join("");
@@ -375,7 +375,7 @@ function createStationPopup(station) {
       <strong class="station-popup-title">${escapeHtml(station.name)}</strong>
       <span class="station-popup-city">${escapeHtml(station.city)}</span>
       <div class="station-popup-prices">${priceRows || '<span class="station-popup-city">No approved prices yet</span>'}</div>
-      ${updatedLabel ? `<span class="station-popup-updated freshness-${getPriceFreshness(latest).level}">${escapeHtml(updatedLabel)}${getPriceFreshness(latest).level === "stale" ? ' <span class="possibly-outdated-tag">Possibly outdated</span>' : ""}</span>` : ""}
+      ${updatedLabel ? `<span class="station-popup-updated freshness-${getPriceFreshness(latest).level}" ${latest ? `title="${escapeHtml(new Date(latest).toLocaleString())}"` : ""}>${escapeHtml(updatedLabel)}${getPriceFreshness(latest).level === "stale" ? ' <span class="possibly-outdated-tag">Possibly outdated</span>' : ""}</span>` : ""}
       <div class="station-popup-actions">
         <button type="button" data-popup-report="${escapeHtml(station.id)}">Report price</button>
         <a href="${directions}" target="_blank" rel="noopener noreferrer">Get directions</a>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy Draft | PetroVision</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script src="components/public-nav.js"></script>
+  <style>
+    .legal-main{max-width:820px;padding-block:48px 64px}.legal-main h1{margin:20px 0 8px;font-size:clamp(32px,5vw,48px)}.legal-lede{margin:0 0 32px;color:var(--text-muted);font-size:18px}.legal-main section{margin-top:28px;padding-top:24px;border-top:1px solid var(--border)}.legal-main h2{margin:0 0 8px}.legal-main p{margin:0;color:var(--text-muted)}.draft-banner{padding:12px 16px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-bg);color:var(--warn)}
+  </style>
+</head>
+<body class="home-page">
+  <div id="public-nav"></div>
+  <main class="legal-main container">
+    <div class="draft-banner"><strong>Draft for review.</strong> This policy is based on the current code and has not been legally reviewed.</div>
+    <h1>Privacy Policy</h1>
+    <p class="legal-lede">This draft describes the data the current PetroVision code collects and how it is used.</p>
+    <section><h2>Account data</h2><p>The code collects your email address, display name, password, account role, account creation date, and session state. Passwords are stored as hashes. The frontend keeps a user/session record in local storage; access tokens are held in memory and refresh cookies are used by the API.</p></section>
+    <section><h2>Vehicle and trip data</h2><p>Vehicle profiles collect a nickname, vehicle type/model, year, fuel type, and fuel efficiency. Trip estimates collect origin and destination coordinates, vehicle selection, distance, fuel needed, and estimated cost. Saved trips and refuels are linked to your account. Refuels collect liters, total cost, fuel type, date, and an optional station.</p></section>
+    <section><h2>Community reports</h2><p>Price reports collect station, fuel type, price, submission time, contributor account ID, approval status, confirmation count, and approval/rejection history. Availability reports collect station, fuel type, stock status, submission time, contributor account ID, and review status. Station suggestions collect name, address, coordinates, creator account ID, and verification status.</p></section>
+    <section><h2>Alerts and rewards</h2><p>Price alerts collect station, fuel type, threshold, condition, and account ID. Rewards collect points, contribution counts, contribution statistics, badges, activity, reward redemptions, and point adjustments. The code also records audit logs for moderation and account activity.</p></section>
+    <section><h2>Location and contact</h2><p>Browser location is requested only when you choose “My location.” It is used to calculate distances and center the map. The contact form collects name, email, subject, and message. The current code prepares a mailto draft unless a contact API is explicitly enabled; it does not send through a PetroVision contact endpoint by default.</p></section>
+    <section><h2>Storage and sharing</h2><p>The backend can use Firestore for persistence or in-memory storage during development. The code uses OpenStreetMap tiles and Google Maps directions links. The current contact code may open your email application. This draft does not claim a retention period or legal basis because the code does not define one.</p></section>
+    <section><h2>Review needed</h2><p>Before publishing, confirm the actual production storage, retention periods, deletion process, email delivery, analytics, hosting logs, legal basis, and who operates the service.</p></section>
+  </main>
+  <footer class="home-footer"><div class="footer-copyright container"><p>&copy; 2026 PetroVision.</p><a href="terms.html">Terms</a></div></footer>
+</body>
+</html>

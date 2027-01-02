@@ -38,14 +38,9 @@
         <div class="price-hero-copy">
           <h1 id="page-title">Fuel prices,<br><span>at a glance.</span></h1>
           <p class="hero-value">Find a better price nearby, share a report, and earn rewards.</p>
-          <div class="trust-badges" aria-label="PetroVision benefits">
-            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Community-verified</span>
-            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Community reports</span>
-            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Free to use</span>
-          </div>
-          <div class="hero-actions">
-            <a class="contribute-link" href="login.html" id="contribute-link">Contribute prices <span aria-hidden="true">+</span></a>
+          <div class="hero-actions home-hero-actions">
             <a class="view-map-link" href="#station-map">View map <span aria-hidden="true">→</span></a>
+            <a class="contribute-link" href="login.html" id="contribute-link">Contribute prices <span aria-hidden="true">+</span></a>
           </div>
         </div>
         <a class="scroll-cue" href="#compare" aria-label="Scroll down to compare fuel prices">
@@ -54,10 +49,14 @@
         </a>
       </div>
       <div class="price-hero-stats-wrap">
-        <div class="price-hero-stats container" aria-label="Live fuel price statistics">
+        <div class="price-hero-stats container" aria-label="Fuel price statistics">
           <div class="hero-stat">
             <span>Cheapest diesel</span>
             <strong class="stat-value" id="stat-diesel" aria-live="polite"></strong>
+          </div>
+          <div class="stats-load-status container" id="stats-load-status" role="status" aria-live="polite" hidden>
+            <span id="stats-load-message"></span>
+            <button type="button" class="retry-button" id="retry-stats" hidden>Retry</button>
           </div>
           <div class="hero-stat">
             <span>Cheapest gasoline</span>
@@ -68,7 +67,7 @@
             <strong class="stat-value" id="stat-stations" aria-live="polite"></strong>
           </div>
           <div class="hero-stat">
-            <span>Last updated</span>
+            <span>Latest report</span>
             <strong class="stat-value" id="stat-updated" aria-live="polite"></strong>
           </div>
         </div>
@@ -117,7 +116,7 @@
                   <th scope="col">Fuel</th>
                   <th scope="col" class="numeric-cell">Price</th>
                   <th scope="col">Distance</th>
-                  <th scope="col">Updated</th>
+                  <th scope="col">Reported</th>
                 </tr>
               </thead>
               <tbody id="price-table-body">
@@ -145,6 +144,11 @@
           </div>
           <p class="location-status" id="location-status" role="status" aria-live="polite"></p>
           <div id="home-map" class="home-map" aria-label="Map of fuel stations in the Philippines"></div>
+          <div class="map-state" id="map-state" role="status" aria-live="polite" hidden>
+            <strong id="map-state-title">Loading station map…</strong>
+            <span id="map-state-message"></span>
+            <button type="button" class="retry-button" id="retry-map" hidden>Retry</button>
+          </div>
           <div class="map-legend"><span aria-hidden="true"></span> Stations with approved prices</div>
         </section>
       </div>
@@ -183,7 +187,7 @@
                 <text x="20" y="25" text-anchor="middle">1</text>
               </svg>
               <h4>Report</h4>
-              <p>Drivers submit the price they paid at a station.</p>
+              <p>Drivers submit the price they paid at a station. The report is timestamped when it is submitted.</p>
             </article>
             <article class="how-card">
               <svg class="step-number" viewBox="0 0 40 40" aria-hidden="true">
@@ -191,7 +195,7 @@
                 <text x="20" y="25" text-anchor="middle">2</text>
               </svg>
               <h4>Verify</h4>
-              <p>Reports are reviewed and approved before they appear.</p>
+              <p>Reports are reviewed. Approved reports appear on the map and price list.</p>
             </article>
             <article class="how-card">
               <svg class="step-number" viewBox="0 0 40 40" aria-hidden="true">
@@ -201,17 +205,17 @@
               <h4>Compare</h4>
               <p>Everyone can see the latest approved prices on the map and list.</p>
             </article>
+            <article class="how-card">
+              <svg class="step-number" viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="20" r="17"/>
+                <text x="20" y="25" text-anchor="middle">4</text>
+              </svg>
+              <h4>Earn rewards</h4>
+              <p>The code awards points for account creation, price reports, availability updates, vehicles, trips, refuels, and alerts. Default rules: signup/vehicle/trip/refuel 5 points, price report 10, availability 5, alert 2, and station suggestion 0. Administrators can change values. Price and availability report points are awarded on submission, before review.</p>
+            </article>
           </div>
         </div>
 
-        <div class="goals-row">
-          <p>Our goals connect to</p>
-          <div class="goal-badges" aria-label="Related United Nations Sustainable Development Goals">
-            <span><strong>SDG 9</strong> Industry, Innovation and Infrastructure</span>
-            <span><strong>SDG 11</strong> Sustainable Cities and Communities</span>
-            <span><strong>SDG 12</strong> Responsible Consumption and Production</span>
-          </div>
-        </div>
         <p class="about-disclaimer">Prices are community reported and subject to change.</p>
       </div>
     </section>
@@ -328,6 +332,8 @@
       <a href="about-project.html">About this project</a>
       <a href="about-project.html#meet-the-team">The team</a>
       <a href="home.html#contact">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
     </nav>
 
     <nav aria-labelledby="footer-account">

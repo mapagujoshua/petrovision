@@ -375,6 +375,24 @@ button {
   margin-top: var(--space-16);
 }
 
+.home-hero-actions .view-map-link {
+  color: var(--accent-label);
+  background: var(--accent);
+}
+
+.home-hero-actions .contribute-link {
+  border-color: var(--hero-border);
+  color: var(--on-navy);
+  background: transparent;
+}
+
+.home-hero-actions .view-map-link:hover,
+.home-hero-actions .contribute-link:hover {
+  border-color: var(--on-navy);
+  color: var(--on-navy);
+  background: rgba(255, 255, 255, .1);
+}
+
 .contribute-link,
 .view-map-link {
   display: inline-flex;
@@ -994,6 +1012,35 @@ button {
   background: var(--surface-2);
 }
 
+.map-state {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.map-state strong {
+  color: var(--text);
+}
+
+.stats-load-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
 .home-map .leaflet-tile {
   outline: 1px solid transparent;
   backface-visibility: hidden;
@@ -1176,7 +1223,7 @@ button {
 
 .how-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-24);
 }
 

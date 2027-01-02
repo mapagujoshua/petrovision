@@ -363,6 +363,20 @@
   font-size: 13px;
 }
 
+.auth-legal {
+  margin: -4px 0 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-legal a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .auth-checkbox {
   display: inline-flex;
   min-height: 44px;

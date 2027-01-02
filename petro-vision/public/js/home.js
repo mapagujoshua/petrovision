@@ -1,6 +1,6 @@
 // Replace these placeholders with the project's public contact details.
 const CONTACT_CONFIG = {
-  email: "hello@petrovision.example",
+  email: "support@petrovision.demo",
   location: "Metro Manila, Philippines"
 };
 const API_URL = (window.PETROVISION_API_URL || "").trim().replace(/\/$/, "");
@@ -334,15 +334,15 @@ function formatPrice(price) {
 }
 
 function formatRelativeTime(timestamp) {
-  if (timestamp > Date.now()) return "Date needs review";
+  if (timestamp > Date.now()) return "Report date needs review";
   const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return "Reported just now";
+  if (minutes < 60) return `Reported ${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
+  if (hours < 24) return `Reported ${hours} hr ago`;
   const days = Math.floor(hours / 24);
-  if (days < 7)   return `${days} day${days === 1 ? "" : "s"} ago`;
-  return new Date(timestamp).toLocaleDateString();
+  if (days < 7)   return `Reported ${days} day${days === 1 ? "" : "s"} ago`;
+  return `Reported ${new Date(timestamp).toLocaleDateString()}`;
 }
 
 function getLatestTimestamp() {
@@ -373,6 +373,30 @@ function renderStats() {
   updateStat("stat-gasoline", gasoline ? `${formatPrice(gasoline.price)}/L` : "");
   updateStat("stat-stations", stations.size ? String(stations.size) : "");
   updateStat("stat-updated", latest ? formatRelativeTime(latest) : "");
+}
+
+function setStatsLoading() {
+  ["stat-diesel", "stat-gasoline", "stat-stations", "stat-updated"].forEach(id => {
+    const element = document.getElementById(id);
+    element.textContent = "Loading…";
+    element.classList.remove("is-empty");
+  });
+  const status = document.getElementById("stats-load-status");
+  status.hidden = false;
+  document.getElementById("stats-load-message").textContent = "Loading price statistics…";
+  document.getElementById("retry-stats").hidden = true;
+}
+
+function setStatsError() {
+  ["stat-diesel", "stat-gasoline", "stat-stations", "stat-updated"].forEach(id => {
+    const element = document.getElementById(id);
+    element.textContent = "Unavailable";
+    element.classList.add("is-empty");
+  });
+  const status = document.getElementById("stats-load-status");
+  status.hidden = false;
+  document.getElementById("stats-load-message").textContent = "Price statistics could not be loaded.";
+  document.getElementById("retry-stats").hidden = false;
 }
 
 function getDistanceKm(report) {
@@ -467,7 +491,7 @@ function renderTable() {
           ${isLowest ? '<span class="lowest-badge">Lowest</span>' : ""}
         </td>
         <td class="numeric-cell distance-cell">${formatDistance(report)}</td>
-        <td class="updated-cell freshness-${freshness.level}">
+        <td class="updated-cell freshness-${freshness.level}" ${timestamp ? `title="${escapeHtml(new Date(timestamp).toLocaleString())}"` : ""}>
           ${timestamp ? escapeHtml(formatRelativeTime(timestamp)) : "Date unavailable"}
           ${freshness.level === "stale" ? '<span class="stale-price-tag">Possibly outdated</span>' : ""}
         </td>
@@ -479,7 +503,12 @@ function renderTable() {
 
 function initMap() {
   const element = document.getElementById("home-map");
-  if (!element || typeof L === "undefined") return;
+  if (!element) return;
+  if (typeof L === "undefined") {
+    showMapState("error", "Map unavailable", "The map library could not be loaded.");
+    return;
+  }
+  if (homeMap) return;
 
   homeMap = L.map(element, { scrollWheelZoom: false }).setView(PHILIPPINES_CENTER, 6);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -519,6 +548,23 @@ function renderMapMarkers() {
       ${reportDetails}
     `).addTo(markerLayer);
   });
+  showMapState(priceReports.length ? "hide" : "empty", "No approved stations", "Approved community reports will appear here when available.");
+}
+
+function showMapState(type, title = "", message = "") {
+  const state = document.getElementById("map-state");
+  const titleElement = document.getElementById("map-state-title");
+  const messageElement = document.getElementById("map-state-message");
+  const retry = document.getElementById("retry-map");
+  if (!state) return;
+  if (type === "hide") {
+    state.hidden = true;
+    return;
+  }
+  state.hidden = false;
+  titleElement.textContent = title;
+  messageElement.textContent = message;
+  retry.hidden = type !== "error";
 }
 
 function showLoadError() {
@@ -536,17 +582,23 @@ function showLoadError() {
   `;
   document.getElementById("price-load-status").textContent = "Unable to load fuel prices";
   document.getElementById("retry-prices").addEventListener("click", loadPrices);
+  setStatsError();
+  showMapState("error", "Map unavailable", "Price data could not be loaded.");
 }
 
 async function loadPrices() {
   const refreshButton = document.getElementById("refresh-prices");
   refreshButton.disabled = true;
+  setStatsLoading();
+  showMapState("loading", "Loading station map…", "Fetching approved price reports.");
   renderLoadingRows();
 
   try {
     const stations = await getPublicStations();
     priceReports = validPriceReports(stations);
+    if (!homeMap) initMap();
     renderStats();
+    document.getElementById("stats-load-status").hidden = true;
     renderTable();
     renderMapMarkers();
   } catch (error) {
@@ -604,6 +656,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("station-search").addEventListener("input", renderTable);
   document.getElementById("refresh-prices").addEventListener("click", loadPrices);
   document.getElementById("locate-me").addEventListener("click", locateUser);
+  document.getElementById("retry-stats").addEventListener("click", loadPrices);
+  document.getElementById("retry-map").addEventListener("click", () => {
+    if (typeof L === "undefined") window.location.reload();
+    else loadPrices();
+  });
   initMap();
   loadPrices();
   window.setInterval(() => {
