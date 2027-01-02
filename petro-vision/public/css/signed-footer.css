@@ -3,7 +3,10 @@
 }
 
 .home-footer {
+  display: block;
   width: 100%;
+  min-width: 0;
+  grid-template-columns: none;
   border-top: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
@@ -11,12 +14,17 @@
 
 .footer-grid {
   display: grid;
+  min-width: 0;
   grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
   align-items: baseline;
   gap: var(--space-32);
   width: min(1200px, calc(100% - 48px));
   margin-inline: auto;
   padding-block: var(--space-48) var(--space-32);
+}
+
+.footer-grid > * {
+  min-width: 0;
 }
 
 .home-footer .footer-brand .footer-logo {
@@ -47,6 +55,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
+}
+
+.footer-grid nav a,
+.footer-grid nav h2 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .footer-grid nav a {
